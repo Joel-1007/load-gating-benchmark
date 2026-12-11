@@ -264,6 +264,51 @@ def stress_flags(daily, train_end="2022-12-31", test=("2024-01-01", "2025-12-31"
     return lo, hi, len(te), int((cold | hot).sum()), int(cold.sum()), int(hot.sum())
 
 
+TEMP_BOUNDS_C = (-80.0, 60.0)  # physical plausibility only; no real French or Italian value lies outside
+
+
+def country_day_temps(allt, man):
+    """Population-weighted hourly temperature for complete country-days only.
+
+    A country's local day is eligible only if every city in the manifest for that country has
+    exactly one row at each of the day's real local hours (23, 24 or 25) and every temperature
+    is finite and within TEMP_BOUNDS_C. Otherwise the whole country-day is excluded: no averaging
+    over the remaining cities, no substitution, no interpolation.
+    Returns (hourly, excluded): hourly is a Series indexed by (country, local_day, valid_utc);
+    excluded has columns country, local_day, reason.
+    """
+    pop = man.set_index(["country", "point"])["population"].astype(float)
+    cities = man.groupby("country")["point"].apply(frozenset).to_dict()
+    hourly, excluded = [], []
+    for (country, day), g in allt.groupby(["country", "local_day"], sort=True):
+        hours = {t.isoformat() for t in local_day_hours(dt.date.fromisoformat(day), TZ[country])}
+        reasons = []
+        have = set(g["point"])
+        if have - cities[country]:
+            reasons.append("unexpected_city")
+        if cities[country] - have:
+            reasons.append("missing_city")
+        if g.duplicated(["point", "valid_utc"]).any():
+            reasons.append("duplicate_row")
+        if set(g["valid_utc"]) - hours:
+            reasons.append("unexpected_hour")
+        if any(set(g.loc[g.point == p, "valid_utc"]) != hours for p in cities[country] & have):
+            reasons.append("missing_hour")
+        t = pd.to_numeric(g["temp_c"], errors="coerce")
+        if not (np.isfinite(t) & t.between(*TEMP_BOUNDS_C)).all():
+            reasons.append("invalid_temperature")
+        if reasons:
+            excluded.append({"country": country, "local_day": day, "reason": ";".join(reasons)})
+            continue
+        w = g["point"].map(lambda p: pop[(country, p)]).to_numpy()
+        h = g.assign(wt=t.to_numpy() * w, w=w).groupby("valid_utc")[["wt", "w"]].sum()
+        hourly.append(pd.Series((h.wt / h.w).to_numpy(),
+                                index=pd.MultiIndex.from_product([[country], [day], h.index],
+                                                                 names=["country", "local_day", "valid_utc"])))
+    hourly = pd.concat(hourly) if hourly else pd.Series(dtype=float)
+    return hourly, pd.DataFrame(excluded, columns=["country", "local_day", "reason"])
+
+
 def stress():
     path = Path("data_manifest.csv")
     if not path.exists():
@@ -291,15 +336,24 @@ def stress():
             print(f"{i}/{len(days)}")
     have = sorted(cache.glob("*.csv"))
     print(f"{len(have)} of {len(days)} days downloaded")
-    allt = pd.concat(map(pd.read_csv, have)).merge(man[["country", "point", "population"]])
-    allt["wt"] = allt.temp_c * allt.population
-    hourly = allt.groupby(["country", "local_day", "valid_utc"])[["wt", "population"]].sum()
-    t = (hourly.wt / hourly.population).groupby(["country", "local_day"]).agg(["min", "max"])
+    allt = pd.concat(map(pd.read_csv, have))
+    hourly, excluded = country_day_temps(allt, man)
+    expected = {(c, str(d)) for c in ("FR", "IT") for d in days}
+    present = set(zip(allt.country, allt.local_day))
+    excluded = pd.concat([excluded, pd.DataFrame([{"country": c, "local_day": d, "reason": "not_downloaded"}
+                                                  for c, d in sorted(expected - present)],
+                                                 columns=excluded.columns)], ignore_index=True)
+    excluded.to_csv(OUT / "stress_excluded_country_days.csv", index=False)
+    print(f"Excluded country-days: {len(excluded)} -> {OUT / 'stress_excluded_country_days.csv'}")
+    t = hourly.groupby(["country", "local_day"]).agg(["min", "max"])
     for c in ("FR", "IT"):
         d = t.loc[c].rename(columns={"min": "tmin", "max": "tmax"})
         d.index = pd.to_datetime(d.index)
-        lo, hi, n, s, cold, hot = stress_flags(d.sort_index())
-        print(f"{c}: thresholds {lo:.1f} / {hi:.1f} C; {s} stress days of {n} (cold {cold}, hot {hot})"
+        d = d.sort_index()
+        n_train = len(d.loc["2016-02-01":"2022-12-31"])
+        lo, hi, n, s, cold, hot = stress_flags(d)
+        print(f"{c}: thresholds {lo:.1f} / {hi:.1f} C from {n_train} eligible training days; "
+              f"{s} stress days of {n} eligible test days (cold {cold}, hot {hot})"
               f" -> {'enough' if s >= 40 else 'INCONCLUSIVE'}")
     if len(have) < len(days):
         print("Counts are provisional until every day is downloaded. Rerun to retry.")
@@ -327,7 +381,41 @@ def selftest():
     d.loc["2024-01-05", "tmin"] = -9
     d.loc["2025-07-05", "tmax"] = 45
     assert stress_flags(d)[3:] == (2, 1, 1)
+    selftest_country_day()
     print("selftest passed")
+
+
+def selftest_country_day():
+    """Whole country-day excluded on any missing row, city or temperature; others unaffected."""
+    man = pd.DataFrame([{"country": c, "point": p, "population": float(i + 1)}
+                        for c, pts in POINTS.items() for i, p in enumerate(pts)])
+    temp = {p: 10.0 + i for pts in POINTS.values() for i, p in enumerate(pts)}  # city i: 10+i C
+
+    def rows(country, day):
+        return [{"country": country, "local_day": day, "point": p, "valid_utc": t.isoformat(), "temp_c": temp[p]}
+                for p in POINTS[country] for t in local_day_hours(dt.date.fromisoformat(day), TZ[country])]
+
+    good = [("FR", "2025-01-15"), ("FR", "2025-03-30"), ("IT", "2025-01-15"), ("IT", "2025-10-26")]
+    allt = pd.DataFrame(sum((rows(c, d) for c, d in good), []))
+    drop_row = pd.DataFrame(rows("FR", "2025-01-16")).drop(index=5)                 # one Paris hour gone
+    nan_temp = pd.DataFrame(rows("IT", "2025-01-16"))
+    nan_temp.loc[nan_temp.point == "Rome", "temp_c"] = [np.nan] + [temp["Rome"]] * 23  # one Rome hour NaN
+    no_city = pd.DataFrame(rows("FR", "2025-01-17")).query("point != 'Lille'")        # Lille absent all day
+    bad_val = pd.DataFrame(rows("IT", "2025-01-17"))
+    bad_val.loc[3, "temp_c"] = 999.0                                                  # implausible value
+    allt = pd.concat([allt, drop_row, nan_temp, no_city, bad_val], ignore_index=True)
+
+    hourly, excluded = country_day_temps(allt, man)
+    got = {(r.country, r.local_day): r.reason for r in excluded.itertuples()}
+    assert got == {("FR", "2025-01-16"): "missing_hour", ("IT", "2025-01-16"): "invalid_temperature",
+                   ("FR", "2025-01-17"): "missing_city", ("IT", "2025-01-17"): "invalid_temperature"}, got
+    days = hourly.groupby(["country", "local_day"]).size().to_dict()
+    assert days == {("FR", "2025-01-15"): 24, ("FR", "2025-03-30"): 23,
+                    ("IT", "2025-01-15"): 24, ("IT", "2025-10-26"): 25}, days
+    weights = man.set_index("point").population
+    for c in POINTS:
+        expect = sum(temp[p] * weights[p] for p in POINTS[c]) / sum(weights[p] for p in POINTS[c])
+        assert np.allclose(hourly.loc[c].to_numpy(), expect), c
 
 
 if __name__ == "__main__":
