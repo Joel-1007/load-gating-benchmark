@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{Does Error-Variability Gating Help Day-Ahead Load Forecasting\\ on Temperature-Stress Days?\\[4pt] \large Experimental protocol, draft 3 (for co-author approval)}
+\author{}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+
+\section{Hypothesis}
+On temperature-stress days, a network gated by recent baseline-error variability has lower day-ahead mean absolute error (MAE) than (i) the ungated network, (ii) the shuffled-gate network and (iii) an ungated network given the same signal as an input, without materially worse MAE over all test days.
+
+The confirmatory test uses two ENTSO-E countries with archived weather forecasts. It is retrospective: load values are the final revised ones, so no claim of exact real-time replay is made. GEFCom2014 is a secondary replication with observed (oracle) weather.
+
+\section{Data and splits}
+\noindent\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+ & ENTSO-E (confirmatory) & GEFCom2014-L (secondary) \\
+\midrule
+Series & Actual total load, France and Italy, hourly means & Hourly load, one US utility \\
+Temperature, all periods & Archived GFS forecasts & Observed, mean of 25 stations \\
+Baseline first fit & 2015 & 2005 \\
+Network training & Feb 2016 to Dec 2022 & Feb 2006 to Dec 2008 \\
+Validation & 2023 & 2009 \\
+Test & 2024--2025 & 2010--2011 \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+GEFCom2014 was run as a month-ahead probabilistic competition. The day-ahead point task here is a new protocol on its data.
+
+\subsection{Weather forecasts}
+Source: NCEP GFS 0.25 degree historical archive (NSF NCAR dataset d084001), which starts on 15 January 2015. For target day $D$, in training and evaluation alike, use the run initialised at 00 UTC on $D-1$. Convert each target hour to UTC, compute its lead from that initialisation, and interpolate 2 m temperature linearly between the two 3-hourly steps that bracket it. Initialisation time, lead, valid time and file name are stored for every value. Initialisation time is not publication time; availability before the issue time is verified separately.
+
+Temperature is a city-based proxy for national weather exposure: a population-weighted mean over five points (France: Paris, Lyon, Marseille, Toulouse, Lille; Italy: Milan, Rome, Naples, Turin, Palermo), bilinearly interpolated from the grid. Coordinates, population source, reference year and exact weights are committed in a data manifest before download.
+
+Using one product throughout removes any mismatch between training and evaluation weather. GFS model upgrades during the period remain a limitation.
+
+\subsection{Load series}
+Actual total load (item 6.1.A) and the day-ahead total load forecast (item 6.1.B) for the same area: France (EIC \texttt{10YFR-RTE------C}) and Italy as a whole (EIC \texttt{10YIT-GRTN-----B}), in MW, averaged to hours from the native resolution. A gap of at most two consecutive hours in the inputs is interpolated. A day with a longer input gap, or any missing target hour, is dropped from all models.
+
+\section{Information available at forecast time}
+\begin{itemize}
+\item Issue time: 10:00 local market time on day $D-1$, for all hours of day $D$.
+\item Load: periods ending no later than 08:00 on $D-1$.
+\item Weather: the 00 UTC run above. Its publication time before the issue time is to be verified.
+\item Calendar: weekday, annual cycle and public holidays.
+\item Clock changes: observations are indexed in UTC, and the 24 outputs correspond to local clock hours. On a 23 h day the absent hour is masked. On a 25 h day both observations of the repeated hour are scored against that output, so none is discarded. Daily MAE averages over the actual 23, 24 or 25 hours. Only in lagged input profiles is a missing hour interpolated and a repeated hour averaged.
+\item Revisions: if dated data vintages can be obtained, use them. Otherwise final revised load is used for all models, and the study is described as retrospective.
+\end{itemize}
+
+\subsection{Refitting}
+Architecture, learning rate and number of epochs are chosen on 2023 using models trained to the end of 2022, then frozen. Each test month is forecast by a model refitted on all complete days available before that month, starting from February 2016. No test observation affects any modelling choice.
+
+\section{Stress days}
+Let $q^{\min}_{05}$ be the 5th percentile of daily minimum and $q^{\max}_{95}$ the 95th percentile of daily maximum GFS forecast temperature, both from the training period only. Test day $D$ is a stress day if
+\[
+\min_h \widehat{T}_{D,h} < q^{\min}_{05} \quad\text{or}\quad \max_h \widehat{T}_{D,h} > q^{\max}_{95}.
+\]
+Load and forecast errors play no part. GEFCom2014 uses the same rule with observed temperature and is labelled oracle. Stress days are counted before any model is run. A country with fewer than 40 is reported as inconclusive.
+
+\section{Gate signal}
+The baseline $B$ is a linear regression with trend, month, weekday-by-hour, and cubic temperature terms interacted with month and hour. It is refitted monthly. Each error is $e_t = y_t - \hat{y}^{B}_{t \mid \tau(t)}$, where $\tau(t)$ is the day-ahead issue time for hour $t$ and the model was fitted without that observation. Errors are stored once, in time order, and never recomputed after later refits. With $\mathcal{W}_D$ the 168 hours ending at 08:00 on $D-1$,
+\[
+v_D = \operatorname{sd}\{e_t : t \in \mathcal{W}_D\}, \qquad z_D = \frac{v_D - \mu_{\mathrm{train}}}{\sigma_{\mathrm{train}}}.
+\]
+$\mu_{\mathrm{train}}$ and $\sigma_{\mathrm{train}}$ come from the network training period and stay frozen through validation and test. Out-of-sample errors start in January of the year after the first baseline fit, which fills the first window. A day with fewer than 144 of the 168 errors is dropped from all configurations.
+
+\section{Networks}
+France and Italy are modelled independently. Each has its own baseline, networks, gate scaling and stress thresholds. Architecture, hyperparameters, training procedure and evaluation rules are identical.
+
+One network forecasts the whole day. Input $x_D$: the 24 hourly loads of $D-2$ and of $D-7$, the loads of 00:00--08:00 on $D-1$, the 24 forecast temperatures of day $D$, and calendar terms. Output $\hat{y}_D \in \mathbb{R}^{24}$:
+\[
+h_1 = \phi(W_1 x_D + b_1), \quad h_2 = \phi(W_2 h_1 + b_2), \quad g = \operatorname{sigmoid}(w s_D + c), \quad \hat{y}_D = W_o (h_2 \odot g) + b_o,
+\]
+with $h_1 \in \mathbb{R}^{64}$, $h_2, w, c, g \in \mathbb{R}^{32}$, ReLU $\phi$ and $W_o \in \mathbb{R}^{24 \times 32}$.
+
+\medskip
+\noindent\begin{tabularx}{\textwidth}{@{}lYl@{}}
+\toprule
+Configuration & Definition & Role \\
+\midrule
+Real gate & $s_D = z_D$ & Proposed \\
+Ungated & $g = 1$ & Primary control \\
+Shuffled gate & $s_D$ is a $z$ value detached from its date & Primary control \\
+Signal as input & $g = 1$, $z_D$ appended to $x_D$ & Primary control \\
+Constant gate & $s_D = 0$ & Optimisation check \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+A constant gate can be absorbed into the output weights, $W_o' = W_o\,\mathrm{diag}(g)$, so it represents the same functions as the ungated network. It is not counted as evidence for or against the mechanism.
+
+Shuffled values: within each training window, $z$ is randomly permuted across days; each validation or test day receives a random draw from the training window. Permutations are generated in advance from the model seed.
+
+Training: Adam, initial learning rate $10^{-3}$, batch size 32 days, MAE loss, number of epochs fixed on the validation year. Ten seeds, identical across configurations. The primary forecast is the seed-ensemble mean. A GARCH(1,1) volatility of $e_t$ as an alternative signal is exploratory.
+
+\section{Reference forecasts}
+Seasonal naive (same hour seven days earlier), the regression $B$, and LightGBM with the same information. For ENTSO-E the operator's published day-ahead forecast is also reported. Its deadline is two hours before day-ahead gate closure, but the archived value may include later updates and its inputs differ, so it is a descriptive reference only.
+
+\section{Evaluation and success rule}
+MAE is primary and RMSE secondary, reported by country and target hour. For each control $k$, let $d_D = \mathrm{MAE}^{\mathrm{real}}_D - \mathrm{MAE}^{k}_D$ be the paired daily difference. Confidence intervals come from a bootstrap that resamples whole calendar weeks (10{,}000 replicates). For each seed separately, also report its results and the share of seeds in which the real gate beats each control on stress days. The confirmatory test concerns the ten-seed ensemble only; single-seed results are a robustness analysis. For each control $k$, on stress days and on all days, report the effect size
+\[
+\Delta_k = 100 \times \frac{\mathrm{MAE}_k - \mathrm{MAE}_{\mathrm{real}}}{\mathrm{MAE}_k}.
+\]
+
+The hypothesis is supported only if both conditions hold in both countries:
+\begin{enumerate}
+\item Stress days: the one-sided 95\% upper bound of mean $d_D$ is below zero for all three primary controls.
+\item All test days: the one-sided 95\% upper bound of mean $d_D$ is below 1\% of that control's MAE.
+\end{enumerate}
+Because every comparison must pass, no multiplicity correction is applied to the overall claim. The 1\% margin is a pre-specified practical tolerance, not a universal statistical threshold. Any other outcome is reported as not supported. Single passing comparisons are described as exploratory.
+
+\section{Checks before freezing}
+\begin{itemize}
+\item Download GFS samples for 2015, 2020 and 2025; confirm variables, lead times and publication time.
+\item Ask whether ENTSO-E load vintages are available for both countries.
+\item Confirm that the GEFCom2014 files hold load to December 2011.
+\item Confirm the ENTSO-E area codes, load completeness and number of dropped days.
+\item Commit the temperature data manifest.
+\item Co-authors approve countries, splits, the three primary controls, the 1\% margin and the 40-day minimum.
+\item Commit this document to the repository, with a date, before the first test-period run.
+\end{itemize}
+
+\end{document}
