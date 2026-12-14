@@ -1,0 +1,9 @@
+country,case,type,train_days,cold_threshold_c,hot_threshold_c,test_days,cold,hot,stress_days
+FR,primary,primary,2523,1.408,28.819,730,32,53,85
+FR,without recovered 2022-12-02,sensitivity,2522,1.408,28.82,730,32,53,85
+FR,bound: 3 missing training days extremely cold,sensitivity,2526,1.381,28.817,730,30,53,83
+FR,bound: 3 missing training days extremely hot,sensitivity,2526,1.409,28.936,730,32,52,84
+IT,primary,primary,2523,4.209,32.133,730,11,45,56
+IT,without recovered 2022-12-02,sensitivity,2522,4.209,32.133,730,11,45,56
+IT,bound: 3 missing training days extremely cold,sensitivity,2526,4.149,32.132,730,10,46,56
+IT,bound: 3 missing training days extremely hot,sensitivity,2526,4.209,32.169,730,11,44,55

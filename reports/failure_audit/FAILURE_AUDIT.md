@@ -57,3 +57,7 @@ Decoding used the ecCodes 2.50.2 library (Python package eccodes 2.50.1) in a se
 - 2022-12-02: recovered by reading the complete field from NCAR's original file (`recover_gfs_day.py`),
   and marked in `reports/recovered_days.csv`.
 - Protocol, thresholds rule and success rule unchanged.
+
+Scope of the frozen list (`reports/eligible_days.csv`): weather-forecast eligibility for the training
+(Feb 2016 - Dec 2022) and test (2024-2025) periods. It does not cover 2015 - Jan 2016 or 2023, which the
+pilot does not download, nor the protocol's separate load-completeness rule.

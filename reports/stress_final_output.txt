@@ -1,0 +1,44 @@
+0/3257
+FAILED 2016-02-21 KeyError("No variable named 'Temperature_height_above_ground'. Variables on the dataset include ['LatLon_Projection', 'Absolute_vorticity_isobaric', '
+FAILED 2016-02-23 KeyError("No variable named 'Temperature_height_above_ground'. Variables on the dataset include ['LatLon_Projection', 'Absolute_vorticity_isobaric', '
+100/3257
+200/3257
+syntax error, unexpected WORD_WORD, expecting SCAN_ATTR or SCAN_DATASET or SCAN_ERROR
+context: max^ connections reached: 20
+FAILED 2016-09-27 KeyError("No variable named 'Temperature_height_above_ground'. Variables on the dataset include ['LatLon_Projection', 'reftime', 'Absolute_vorticity_i
+300/3257
+400/3257
+500/3257
+600/3257
+700/3257
+800/3257
+900/3257
+1000/3257
+1100/3257
+1200/3257
+1300/3257
+1400/3257
+1500/3257
+1600/3257
+1700/3257
+1800/3257
+1900/3257
+2000/3257
+2100/3257
+2200/3257
+2300/3257
+2400/3257
+2500/3257
+2600/3257
+2700/3257
+oc_open: server error retrieving url: code=500 message="java.lang.IllegalStateException: No records found in dataset gfs.0p25.2024091500.f039.grib2"oc_open: server error retrieving url: code=500 message="java.lang.IllegalStateException: No records found in dataset gfs.0p25.2024091500.f039.grib2"oc_open: server error retrieving url: code=500 message="java.lang.IllegalStateException: No records found in dataset gfs.0p25.2024091500.f039.grib2"oc_open: server error retrieving url: code=500 message="java.lang.IllegalStateException: No records found in dataset gfs.0p25.2024091500.f039.grib2"FAILED 2024-09-16 OSError(-70, 'NetCDF: DAP server error')
+2800/3257
+2900/3257
+3000/3257
+3100/3257
+3200/3257
+3253 of 3257 days downloaded
+Excluded country-days: 8 -> pilot_out/stress_excluded_country_days.csv
+FR: thresholds 1.4 / 28.8 C from 2523 eligible training days; 85 stress days of 730 eligible test days (cold 32, hot 53) -> enough
+IT: thresholds 4.2 / 32.1 C from 2523 eligible training days; 56 stress days of 730 eligible test days (cold 11, hot 45) -> enough
+Counts are provisional until every day is downloaded. Rerun to retry.

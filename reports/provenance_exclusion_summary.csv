@@ -1,0 +1,5 @@
+country,year,reason,country_days
+FR,2016,missing_required_forecast_input,3
+FR,2024,missing_required_forecast_input,1
+IT,2016,missing_required_forecast_input,3
+IT,2024,missing_required_forecast_input,1
