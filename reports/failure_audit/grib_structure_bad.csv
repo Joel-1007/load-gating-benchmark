@@ -1,0 +1,6 @@
+file,bytes,complete_messages,t2m_complete,t2m_message_offset_length,unreadable_ranges,n_unreadable_ranges,structure_problem
+gfs.0p25.2016022000.f039.grib2,13132926,33,False,[],,0,none
+gfs.0p25.2016022200.f027.grib2,104353560,182,False,[],,0,none
+gfs.0p25.2016092600.f036.grib2,123284604,228,False,[],,0,none
+gfs.0p25.2022120100.f036.grib2,495369921,673,True,"[(581, 427521729, 872609)]",,0,"last message at 495251427 needs 1232343 bytes, only 118494 present"
+gfs.0p25.2024091500.f039.grib2,251945463,333,False,[],,0,"last message at 251553803 needs 722587 bytes, only 391660 present"
