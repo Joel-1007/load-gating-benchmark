@@ -4,9 +4,9 @@
 \usepackage[hidelinks]{hyperref}
 \setlist{nosep}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\title{Does Error-Variability Gating Help Day-Ahead Load Forecasting\\ on Temperature-Stress Days?\\[4pt] \large Experimental protocol, draft 3 (for co-author approval)}
+\title{Does Error-Variability Gating Help Day-Ahead Load Forecasting\\ on Temperature-Stress Days?\\[4pt] \large Experimental protocol, draft 3 with clarifications (for co-author approval)}
 \author{}
-\date{11 December 2026}
+\date{11 December 2026; clarified 14 December 2026}
 \begin{document}
 \maketitle
 
@@ -22,7 +22,7 @@ The confirmatory test uses two ENTSO-E countries with archived weather forecasts
 \midrule
 Series & Actual total load, France and Italy, hourly means & Hourly load, one US utility \\
 Temperature, all periods & Archived GFS forecasts & Observed, mean of 25 stations \\
-Baseline first fit & 2015 & 2005 \\
+Baseline first fit & 16 Jan to 31 Dec 2015 & 2005 \\
 Network training & Feb 2016 to Dec 2022 & Feb 2006 to Dec 2008 \\
 Validation & 2023 & 2009 \\
 Test & 2024--2025 & 2010--2011 \\
@@ -33,9 +33,11 @@ Test & 2024--2025 & 2010--2011 \\
 GEFCom2014 was run as a month-ahead probabilistic competition. The day-ahead point task here is a new protocol on its data.
 
 \subsection{Weather forecasts}
-Source: NCEP GFS 0.25 degree historical archive (NSF NCAR dataset d084001), which starts on 15 January 2015. For target day $D$, in training and evaluation alike, use the run initialised at 00 UTC on $D-1$. Convert each target hour to UTC, compute its lead from that initialisation, and interpolate 2 m temperature linearly between the two 3-hourly steps that bracket it. Initialisation time, lead, valid time and file name are stored for every value. Initialisation time is not publication time; availability before the issue time is verified separately.
+Source: NCEP GFS 0.25 degree historical archive (NSF NCAR dataset d084001), which starts on 15 January 2015. The first possible target day is therefore 16 January 2015. For target day $D$, in training and evaluation alike, use the run initialised at 00 UTC on $D-1$. Convert each target hour to UTC, compute its lead from that initialisation, and interpolate 2 m temperature linearly between the two 3-hourly steps that bracket it. Initialisation time, lead, valid time and file name are stored for every value. Initialisation time is not publication time. Publication before the issue time was verified on monthly samples from April 2021 to December 2025. It cannot be verified for earlier runs, which include most of the training period, and this is reported as a limitation.
 
-Temperature is a city-based proxy for national weather exposure: a population-weighted mean over five points (France: Paris, Lyon, Marseille, Toulouse, Lille; Italy: Milan, Rome, Naples, Turin, Palermo), bilinearly interpolated from the grid. Coordinates, population source, reference year and exact weights are committed in a data manifest before download.
+Temperature is a population-weighted five-city temperature proxy, not a nationally representative series: a population-weighted mean over five points (France: Paris, Lyon, Marseille, Toulouse, Lille; Italy: Milan, Rome, Naples, Turin, Palermo), bilinearly interpolated from the grid. Coordinates, population source, reference year and exact weights are committed in a data manifest before download. Paris carries 64.6\% of the French weight, which is reported as a limitation.
+
+Missing weather: a country's day is excluded from all models, thresholds and counts if any of its five cities lacks a valid temperature at any local hour of that day. Missing values are not averaged over the remaining cities, interpolated from other days or replaced from another archive.
 
 Using one product throughout removes any mismatch between training and evaluation weather. GFS model upgrades during the period remain a limitation.
 
@@ -46,7 +48,7 @@ Actual total load (item 6.1.A) and the day-ahead total load forecast (item 6.1.B
 \begin{itemize}
 \item Issue time: 10:00 local market time on day $D-1$, for all hours of day $D$.
 \item Load: periods ending no later than 08:00 on $D-1$.
-\item Weather: the 00 UTC run above. Its publication time before the issue time is to be verified.
+\item Weather: the 00 UTC run above. Publication before the issue time is verified only from April 2021 (see Weather forecasts).
 \item Calendar: weekday, annual cycle and public holidays.
 \item Clock changes: observations are indexed in UTC, and the 24 outputs correspond to local clock hours. On a 23 h day the absent hour is masked. On a 25 h day both observations of the repeated hour are scored against that output, so none is discarded. Daily MAE averages over the actual 23, 24 or 25 hours. Only in lagged input profiles is a missing hour interpolated and a repeated hour averaged.
 \item Revisions: if dated data vintages can be obtained, use them. Otherwise final revised load is used for all models, and the study is described as retrospective.
@@ -60,7 +62,7 @@ Let $q^{\min}_{05}$ be the 5th percentile of daily minimum and $q^{\max}_{95}$ t
 \[
 \min_h \widehat{T}_{D,h} < q^{\min}_{05} \quad\text{or}\quad \max_h \widehat{T}_{D,h} > q^{\max}_{95}.
 \]
-Load and forecast errors play no part. GEFCom2014 uses the same rule with observed temperature and is labelled oracle. Stress days are counted before any model is run. A country with fewer than 40 is reported as inconclusive.
+Load and forecast errors play no part. GEFCom2014 uses the same rule with observed temperature and is labelled oracle. Stress days are counted before any model is run. A country with fewer than 40 is reported as inconclusive. The numbers of cold days, hot days and separate calendar weeks containing stress days are reported beside the total.
 
 \section{Gate signal}
 The baseline $B$ is a linear regression with trend, month, weekday-by-hour, and cubic temperature terms interacted with month and hour. It is refitted monthly. Each error is $e_t = y_t - \hat{y}^{B}_{t \mid \tau(t)}$, where $\tau(t)$ is the day-ahead issue time for hour $t$ and the model was fitted without that observation. Errors are stored once, in time order, and never recomputed after later refits. With $\mathcal{W}_D$ the 168 hours ending at 08:00 on $D-1$,
@@ -112,7 +114,7 @@ The hypothesis is supported only if both conditions hold in both countries:
 \item Stress days: the one-sided 95\% upper bound of mean $d_D$ is below zero for all three primary controls.
 \item All test days: the one-sided 95\% upper bound of mean $d_D$ is below 1\% of that control's MAE.
 \end{enumerate}
-Because every comparison must pass, no multiplicity correction is applied to the overall claim. The 1\% margin is a pre-specified practical tolerance, not a universal statistical threshold. Any other outcome is reported as not supported. Single passing comparisons are described as exploratory.
+Because every comparison must pass, no multiplicity correction is applied to the overall claim. The 1\% margin is a pre-specified practical tolerance, not a universal statistical threshold. Any other outcome is reported as not supported. Single passing comparisons are described as exploratory. Results are also reported separately for cold and hot stress days. These are descriptive and do not enter the success rule.
 
 \section{Checks before freezing}
 \begin{itemize}
