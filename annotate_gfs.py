@@ -3,9 +3,10 @@
 Reads pilot_out/gfs_days/*.csv (written by `pilot.py stress`) and data_manifest.csv, and writes
 pilot_out/gfs_provenance.csv with one row per city and target hour:
   country, point, lat, lon, eurostat_fua_code, weight_in_country, local_day, init_utc, lead_h,
-  valid_utc, temp_c, missing, source_files
+  valid_utc, temp_c, missing, source_files, retrieval
 `source_files` names the two 3-hourly GFS files (NCAR d084001) whose values were linearly
 interpolated for that hour; they are the same file when the lead is a multiple of 3.
+`retrieval` is "opendap", or the method in reports/recovered_days.csv for a recovered day.
 Days that pilot.py did not save get one row per country with missing=True.
 
 Validation uses the same rule as `pilot.py stress` (country_day_temps): a country-day is eligible only
@@ -31,6 +32,7 @@ DEST = OUT / "gfs_provenance.csv"
 EXCL = OUT / "provenance_excluded_country_days.csv"
 SUMM = OUT / "provenance_exclusion_summary.csv"
 KNOWN = Path("reports/excluded_days.csv")
+RECOVERED = Path("reports/recovered_days.csv")
 PERIODS = (("2016-02-01", "2022-12-31"), ("2024-01-01", "2025-12-31"))
 
 
@@ -55,6 +57,8 @@ def main():
         d["missing"] = d.temp_c.isna()
         frames.append(d)
     raw = pd.concat(frames, ignore_index=True)
+    recovered = pd.read_csv(RECOVERED).set_index("local_day")["retrieval"].to_dict() if RECOVERED.exists() else {}
+    raw["retrieval"] = raw.local_day.map(lambda d: recovered.get(d, "opendap"))
     _, bad = country_day_temps(raw, man)
     have = raw.merge(man[keep], on=["country", "point"], how="left", validate="many_to_one")
     expected = {str(x.date()) for a, b in PERIODS for x in pd.date_range(a, b)}
@@ -72,7 +76,7 @@ def main():
     have["exclusion_reason"] = [reason.get((c, d), "") for c, d in zip(have.country, have.local_day)]
     have["country_day_eligible"] = have.exclusion_reason.eq("")
     gaps = absent.rename(columns={"reason": "exclusion_reason"}).assign(missing=True, country_day_eligible=False)
-    cols = keep + ["local_day", "init_utc", "lead_h", "valid_utc", "temp_c", "missing", "source_files",
+    cols = keep + ["local_day", "init_utc", "lead_h", "valid_utc", "temp_c", "missing", "source_files", "retrieval",
                    "country_day_eligible", "exclusion_reason"]
     out = pd.concat([have, gaps], ignore_index=True).reindex(columns=cols)
     out.sort_values(["country", "local_day", "valid_utc", "point"], na_position="first").to_csv(DEST, index=False)

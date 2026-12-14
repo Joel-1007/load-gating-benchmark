@@ -1,0 +1,2 @@
+local_day,period,retrieval,recovered_input,evidence,decision
+2022-12-02,training,direct_file_read,"gfs.0p25.2022120100.f036.grib2: complete 2 m temperature message read from NCAR's original file, which the server refuses to serve",reports/failure_audit/FAILURE_AUDIT.md,"Recovered; same source archive, nothing interpolated across days or substituted (approved 2026-12-14)"

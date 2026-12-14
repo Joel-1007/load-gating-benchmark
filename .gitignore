@@ -2,3 +2,4 @@
 .venv/
 data/
 pilot_out/
+__pycache__/

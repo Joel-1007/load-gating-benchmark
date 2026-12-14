@@ -48,7 +48,7 @@ The cause of all five failures is known. Decisions are still open for 2016-09-27
 
 Files in this folder; `audit_gfs_files.py` (message reader) and `diagnose_gfs_vars.py` (variable scan).
 The GRIB files are kept read-only in `data/gfs_audit/` (not committed); checksums are in SHA256SUMS.txt.
-Decoding used ecCodes 2.50.2 in a separate environment; requirements.txt is unchanged.
+Decoding used the ecCodes 2.50.2 library (Python package eccodes 2.50.1) in a separate environment; requirements.txt is unchanged.
 
 ## Decisions (approved 2026-12-14, after the evidence above)
 
