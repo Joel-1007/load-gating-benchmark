@@ -49,3 +49,11 @@ The cause of all five failures is known. Decisions are still open for 2016-09-27
 Files in this folder; `audit_gfs_files.py` (message reader) and `diagnose_gfs_vars.py` (variable scan).
 The GRIB files are kept read-only in `data/gfs_audit/` (not committed); checksums are in SHA256SUMS.txt.
 Decoding used ecCodes 2.50.2 in a separate environment; requirements.txt is unchanged.
+
+## Decisions (approved 2026-12-14, after the evidence above)
+
+- 2016-09-27 and 2024-09-16: excluded as `missing_required_forecast_input`, the rule approved for February 2016.
+  The NOAA copy of the 2024 file is not used. See `reports/excluded_days.csv`.
+- 2022-12-02: recovered by reading the complete field from NCAR's original file (`recover_gfs_day.py`),
+  and marked in `reports/recovered_days.csv`.
+- Protocol, thresholds rule and success rule unchanged.
