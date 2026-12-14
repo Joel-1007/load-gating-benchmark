@@ -1,0 +1,36 @@
+Solution to Task 15/solution15_L.csv: 744 load hours, 1212011 1:00 .. 112012 0:00
+Solution to Task 15/solution15_L_temperature.csv: 744 load hours, 12/1/2011 .. 12/31/2011
+L1-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 1/L1-train.csv: 50376 load hours, 112005 1:00 .. 1012010 0:00
+L10-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 10/L10-train.csv: 720 load hours, 612011 1:00 .. 712011 0:00
+L11-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 11/L11-train.csv: 744 load hours, 712011 1:00 .. 812011 0:00
+L12-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 12/L12-train.csv: 744 load hours, 812011 1:00 .. 912011 0:00
+L13-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 13/L13-train.csv: 720 load hours, 912011 1:00 .. 1012011 0:00
+L14-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 14/L14-train.csv: 744 load hours, 1012011 1:00 .. 1112011 0:00
+L15-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 15/L15-train.csv: 720 load hours, 1112011 1:00 .. 1212011 0:00
+L2-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 2/L2-train.csv: 744 load hours, 1012010 1:00 .. 1112010 0:00
+L3-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 3/L3-train.csv: 720 load hours, 1112010 1:00 .. 1212010 0:00
+L4-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 4/L4-train.csv: 744 load hours, 1212010 1:00 .. 112011 0:00
+L5-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 5/L5-train.csv: 744 load hours, 112011 1:00 .. 212011 0:00
+L6-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 6/L6-train.csv: 672 load hours, 212011 1:00 .. 312011 0:00
+L7-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 7/L7-train.csv: 744 load hours, 312011 1:00 .. 412011 0:00
+L8-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 8/L8-train.csv: 720 load hours, 412011 1:00 .. 512011 0:00
+L9-benchmark.csv: no LOAD column, columns ['ZONEID', 'TIMESTAMP', '0.01', '0.02', '0.03']
+Task 9/L9-train.csv: 744 load hours, 512011 1:00 .. 612011 0:00
+
+Load hours across *train.csv files: 60600
+2005-2011 is 61344 hours; to November 2011 is 60600 (December may sit in a solution file).
+Check the first and last timestamps above by eye; the raw format is ambiguous to parse.

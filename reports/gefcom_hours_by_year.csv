@@ -1,0 +1,8 @@
+year,hours,files
+2005,8760,L1-train.csv
+2006,8760,L1-train.csv
+2007,8760,L1-train.csv
+2008,8784,L1-train.csv
+2009,8760,L1-train.csv
+2010,8760,"L1-train.csv,L2-train.csv,L3-train.csv,L4-train.csv"
+2011,8760,"L10-train.csv,L11-train.csv,L12-train.csv,L13-train.csv,L14-train.csv,L15-train.csv,L5-train.csv,L6-train.csv,L7-train.csv,L8-train.csv,L9-train.csv,solution15_L.csv"

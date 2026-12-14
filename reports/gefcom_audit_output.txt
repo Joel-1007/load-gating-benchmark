@@ -1,0 +1,16 @@
+rows with load: 61344 | unresolved ambiguous stamps: 0
+first (hour ending): 2005-01-01 01:00:00 raw 112005 1:00 L1-train.csv
+last  (hour ending): 2012-01-01 00:00:00 raw 112012 0:00 solution15_L.csv
+expected hours in span: 61344 | missing: 0 | duplicated stamps: 0
+non-1h steps: 0
+Dec 2011 hours: 744 files: ['solution15_L.csv']
+load<=0 or NaN: 0
+      hours                                                                                                                                                                  files
+year                                                                                                                                                                              
+2005   8760                                                                                                                                                           L1-train.csv
+2006   8760                                                                                                                                                           L1-train.csv
+2007   8760                                                                                                                                                           L1-train.csv
+2008   8784                                                                                                                                                           L1-train.csv
+2009   8760                                                                                                                                                           L1-train.csv
+2010   8760                                                                                                                    L1-train.csv,L2-train.csv,L3-train.csv,L4-train.csv
+2011   8760  L10-train.csv,L11-train.csv,L12-train.csv,L13-train.csv,L14-train.csv,L15-train.csv,L5-train.csv,L6-train.csv,L7-train.csv,L8-train.csv,L9-train.csv,solution15_L.csv
