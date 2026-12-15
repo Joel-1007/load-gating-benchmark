@@ -9,6 +9,7 @@
   approved it.** The project lead was asked twice to confirm approval or waive the rule, and then ordered the start
   without addressing it separately. The order is treated as a waiver by the project lead, who approved the protocol
   alone (DN-4).
+  After the start, the project lead confirmed that this decision is theirs to make.
 - **Parallel workers** were rehearsed on made-up data and gave results identical to a single process.
 
 No model had been fitted to the real data before this note.
