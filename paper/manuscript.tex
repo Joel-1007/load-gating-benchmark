@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\todo}[1]{\textcolor{red}{[TO DO: #1]}}
+\title{Does Error-Variability Gating Help Day-Ahead Load Forecasting on Temperature-Stress Days?}
+\author{Joel John \and \todo{co-authors and affiliations}}
+\date{Working draft, 15 December 2026. Results are not yet available.}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Forecasting electricity load is hardest on unusually cold and hot days. We test whether a neural network forecasts these days better when part of it is scaled by a gate driven by the recent variability of a simple baseline's errors. The gated network is compared with three controls: the same network without a gate, with a gate driven by shuffled values of the signal, and with the signal supplied as an ordinary input. The confirmatory test uses national load for France and Italy in 2024--2025 and archived weather forecasts. The stress-day definition, the controls and the success rule were fixed before any model was fitted. \todo{main result, two sentences}
+\end{abstract}
+
+\section{Introduction}
+\todo{motivation and related work; every reference to be checked against its source}
+
+A gate can improve a forecast for reasons unrelated to the signal that drives it. It adds parameters, it changes the optimisation, and it may simply pass on a useful input. A comparison with an ungated network alone cannot separate these explanations. We therefore ask a narrower question: on temperature-stress days, does a network gated by recent baseline-error variability have a lower mean absolute error (MAE) than
+\begin{enumerate}
+\item the same network without a gate,
+\item the same network gated by values of the signal detached from their dates, and
+\item the same network without a gate but with the signal as an additional input,
+\end{enumerate}
+without a materially higher MAE over all days?
+
+\section{Data}
+
+\subsection{Load}
+We use hourly actual total load (item 6.1.A) for France and Italy from the ENTSO-E Transparency Platform, January 2015 to December 2025. Values published every 15 minutes, as they are in both countries from the end of 2024, are averaged to hours. The Italian series has no missing hour. The French series lacks 93 of 96,432 hours, in 46 gaps of at most 13 hours. A gap of one or two hours in a model input is interpolated. A day with a longer input gap, or with any missing target hour, is removed for all models.
+
+The platform's interface returns the latest published value, not the first. We asked ENTSO-E for the original publications. They exist, but could not be provided before the dataset was fixed. The study is therefore retrospective: it does not reproduce exactly what a forecaster would have known at the time.
+
+As a check, we compared the Italian national series with the sum of its bidding zones. They agree within 1~MW in all but 85 hours, on four dates. We found no documented reason for the differences, the largest of which is 2.7\% of national load, and kept the national series unchanged.
+
+\subsection{Temperature forecasts}
+Temperature comes from the 0.25-degree Global Forecast System archive (NSF NCAR dataset d084001). For each target day $D$ we use the run started at 00~UTC on $D-1$ and interpolate the 3-hourly values of 2~m temperature to hours. The same product is used for training and evaluation, so the two do not differ in their source of weather.
+
+For each country we average five cities, weighted by the 2022 population of their functional urban areas (Eurostat): Paris, Lyon, Marseille, Toulouse and Lille for France; Milan, Rome, Naples, Turin and Palermo for Italy. Paris has 64.6\% of the French weight. The result is a proxy for temperature in large cities, not a national average.
+
+A day is removed if any city lacks a valid temperature at any hour. This affects five dates, whose archive files contain no 2~m temperature field: one in 2015, three in 2016 and one in 2024. Missing temperatures were neither estimated nor taken from another archive.
+
+\subsection{Samples and stress days}
+Table~\ref{tab:sample} gives the periods and the number of usable days. A test day is a stress day if its lowest forecast temperature is below the 5th percentile of daily minima in the training period, or its highest is above the 95th percentile of daily maxima. Load and forecast errors play no part in this definition. Before any model was fitted we required at least 40 stress days per country.
+
+\begin{table}[ht]
+\centering
+\caption{Usable days by period, and stress days in the test period.}\label{tab:sample}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & France & Italy \\
+\midrule
+Training, February 2016 to December 2022 & 2,462 of 2,526 & 2,517 of 2,526 \\
+Validation, 2023 & 362 of 365 & 365 of 365 \\
+Test, 2024--2025 & 727 of 731 & 730 of 731 \\
+\midrule
+Cold threshold ($^\circ$C) & 1.4 & 4.2 \\
+Hot threshold ($^\circ$C) & 28.8 & 32.1 \\
+Stress days (cold / hot) & 85 (32 / 53) & 56 (11 / 45) \\
+Calendar weeks with a stress day & 30 & 18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Secondary dataset}
+We repeat the analysis on the load track of the Global Energy Forecasting Competition 2014 (GEFCom2014-L): one US utility, 2005--2011, with observed temperature averaged over 25 stations. Because observed temperature is not available in advance, these results are labelled oracle. The competition asked for month-ahead probabilistic forecasts; the day-ahead point task used here is new. Training covers February 2006 to December 2008, validation 2009 and test 2010--2011. The test period has 128 stress days (64 cold, 64 hot) in 38 weeks. Load falls to about a tenth of its usual level on 28 August 2011. The date coincides with Hurricane Irene, so we treat the drop as a real outage and keep it.
+
+\section{Methods}
+
+\subsection{Forecasting task}
+At 10:00 local time on day $D-1$ we forecast the load of every hour of day $D$. Only load up to 08:00 on $D-1$ is used. The inputs $x_D$ are the 24 hourly loads of $D-2$ and of $D-7$, the first eight hourly loads of $D-1$, the 24 forecast temperatures of $D$, the weekday, one yearly sine and cosine, and an indicator for national public holidays. On days when the clocks change, the missing hour is ignored in the evaluation and both observations of the repeated hour are scored.
+
+\subsection{Gate signal}
+The signal is the recent variability of the errors of a regression baseline. The baseline has a trend, month and weekday-by-hour effects, and cubic temperature terms that vary by month and by hour. It is refitted each month using only data available at the time, and each error is stored once and never revised. Let $v_D$ be the standard deviation of the stored errors over the 168 hours ending at 08:00 on $D-1$. The signal $z_D$ is $v_D$ standardised with its training-period mean and standard deviation. A day with fewer than 144 of the 168 errors is removed for all models.
+
+\subsection{Networks}
+All networks share one structure:
+\begin{align*}
+h_1 &= \operatorname{ReLU}(W_1 x_D + b_1), & h_2 &= \operatorname{ReLU}(W_2 h_1 + b_2),\\
+g &= \operatorname{sigmoid}(w s_D + c), & \hat{y}_D &= W_o (h_2 \odot g) + b_o,
+\end{align*}
+with 64 units in $h_1$, 32 in $h_2$ and 24 outputs. They differ only in how the signal enters (Table~\ref{tab:configs}).
+
+\begin{table}[ht]
+\centering
+\caption{Network configurations.}\label{tab:configs}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+Configuration & Definition & What it tests \\
+\midrule
+Real gate & $s_D = z_D$ & The proposed method \\
+Ungated & $g = 1$ & Whether the gate helps at all \\
+Shuffled gate & $s_D$ is a value of $z$ from another, randomly drawn training day & Whether the timing of the signal matters \\
+Signal as input & $g = 1$, and $z_D$ is added to $x_D$ & Whether gating is better than using the signal directly \\
+Constant gate & $s_D = 0$ & Optimisation check only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A constant gate can be absorbed into the output weights, so it can represent exactly the same functions as the ungated network. Any difference between these two comes from optimisation.
+
+\subsection{Training}
+France and Italy are modelled separately. The networks are trained with Adam (learning rate $10^{-3}$, batches of 32 days) to minimise MAE. The only tuned quantity is the number of epochs. For each country it is the value between 1 and 200 with the lowest MAE on 2023, averaged over the real gate and the three main controls, and it is used for every configuration. Each test month is then forecast by networks retrained on all days complete before the first forecast of that month is issued. We train ten random seeds. For a given seed, all configurations start from the same shared weights and see the same batches. The main forecast is the mean over the seeds.
+
+\subsection{Reference forecasts}
+For context we report the load of the same hour a week earlier, the regression baseline, and LightGBM with the same information as the gated network. LightGBM is not tuned. It consists of 24 independent models, one per hour, whereas the networks forecast the whole day jointly. For France and Italy we also report the system operator's published day-ahead forecast. It uses other inputs and may include later updates, so it is descriptive only.
+
+\subsection{Evaluation and success rule}
+The main measure is the daily MAE. For each control we take the difference between the daily MAE of the real gate and that of the control. Confidence bounds come from 10,000 bootstrap samples of whole calendar weeks, because neighbouring days are not independent. The hypothesis is supported only if, in both countries and against all three controls,
+\begin{enumerate}
+\item on stress days, the one-sided 95\% upper bound of the mean difference is below zero; and
+\item on all test days, the one-sided 95\% upper bound is below 1\% of the control's MAE.
+\end{enumerate}
+Since every comparison must pass, no correction for multiple testing is applied to the overall claim. Results by season, hour and seed are descriptive.
+
+\section{Results}
+\todo{after the confirmatory run}
+
+\section{Discussion}
+\todo{interpretation, after the results}
+
+\subsection{Limitations}
+\begin{itemize}
+\item \textbf{Stress days are clustered.} The Italian stress days fall in 18 weeks, and the cold ones in only 6. The study can say little about cold stress in Italy. Thirteen of the stress weeks are common to both countries, so the two tests are not fully independent.
+\item \textbf{Load values are final.} They may differ from those available at the time of the forecast.
+\item \textbf{Forecast availability is only partly verified.} We confirmed on monthly samples from April 2021 to December 2025 that the weather forecasts were published before the issue time. This could not be checked for earlier years, which include most of the training period.
+\item \textbf{Temperature is a proxy} based on five cities per country.
+\item \textbf{The design was fixed after the stress days had been counted,} though before any model was fitted. Details added during data preparation and coding are dated and recorded.
+\item \textbf{The weather model changed} during the study period, as the forecasting system was upgraded.
+\end{itemize}
+
+\section*{Data and code availability}
+\todo{repository link and access conditions. Load, weather and competition data are available from their providers; raw data are not redistributed.}
+
+\end{document}

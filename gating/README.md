@@ -11,7 +11,8 @@ Implements `gating_protocol_v3.tex`. **Tested on made-up data only. No model has
 | `experiment.py` | Choice of epochs; monthly refits over seeds and configurations |
 | `references.py` | Seasonal naive and LightGBM; the baseline's and the operator's errors in the same layout |
 | `evaluate.py` | Daily MAE, whole-week bootstrap, success rule, result tables |
-| `real.py` | Loads the audited real data; fits nothing |
+| `real.py` | Loads the audited French and Italian data; fits nothing |
+| `gefcom.py` | Loads GEFCom2014-L for the secondary replication, and lists its stress days; fits nothing |
 
 Run the tests: `.venv-model/bin/python -m pytest tests` (packages in `requirements-model.txt`), or on lidcns
 in the image built from `Dockerfile.model`. The LightGBM test runs only on lidcns, because the Mac has no OpenMP library.

@@ -244,3 +244,11 @@ def test_epoch_choice_refuses_real_data():
         pytest.skip("training has been authorised")
     with pytest.raises(PermissionError):
         experiment.choose_epochs(None, None)
+
+
+def test_gefcom_inputs_assemble():
+    """Assembly only; nothing is fitted."""
+    from gating.gefcom import load_gefcom
+    D, period = load_gefcom()
+    assert period.value_counts().to_dict() == {"training": 1065, "validation": 365, "test": 730}
+    assert np.isfinite(D.X).all() and ((~np.isnan(D.Y)).sum((1, 2)) == 24).all()
