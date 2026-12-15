@@ -2,9 +2,12 @@
 
   python run_experiment.py FR|IT|GEFCOM             real run: needs docs/decisions/TRAINING_AUTHORISED.md
   python run_experiment.py FR|IT|GEFCOM --rehearsal same steps on made-up load and temperature, tiny settings
+  ... --epochs-only | --worker K/N                  only choose the epochs | only forecast every N-th month from K (0-based)
   python run_experiment.py --verdict                the protocol's success rule, from the FR and IT results
 
 It stops if any frozen file has changed. Finished months are kept, so an interrupted run continues where it stopped.
+launch.sh runs the epoch choice, then the months in parallel workers, then the tables. Workers do not change results:
+each month is trained from its own fixed seeds.
 """
 import datetime as dt
 import hashlib
@@ -60,7 +63,7 @@ def make_up(index, tz):
     return y + r.normal(0, 10, len(index)), t
 
 
-def main(name, rehearsal):
+def main(name, rehearsal, epochs_only=False, worker=None):
     changed, n = freeze.check()
     if changed:
         sys.exit(f"Frozen files changed, stopping: {changed[:10]}")
@@ -87,10 +90,13 @@ def main(name, rehearsal):
     if v.isna().any():
         sys.exit(f"{int(v.isna().sum())} eligible days have no gate signal, stopping")
     z, mu, sd = baseline.standardise(v, train)
-    pd.DataFrame({"v": v, "z": z}).rename_axis("local_day").to_csv(out / "gate_signal.csv")
+    if worker is None:
+        pd.DataFrame({"v": v, "z": z}).rename_axis("local_day").to_csv(out / "gate_signal.csv")
     log("baseline errors stored")
 
     f = out / "epochs.json"
+    if worker and not f.exists():
+        sys.exit("choose the epochs before starting workers")
     if not f.exists():
         e, table = experiment.choose_epochs(data, z, val_year, most, seeds, synthetic=rehearsal)
         table.to_csv(out / "validation_mae_by_epoch.csv")
@@ -98,8 +104,10 @@ def main(name, rehearsal):
     epochs = json.loads(f.read_text())["epochs"]
     log("epochs chosen on", val_year, ":", epochs)
 
+    if epochs_only:
+        return
     (out / "months").mkdir(exist_ok=True)
-    for m in months:
+    for m in months[worker[0]::worker[1]] if worker else months:
         f = out / "months" / f"{m}.npz"
         if not f.exists():
             days, p = experiment.run(data, z, [m], epochs, seeds, synthetic=rehearsal)
@@ -107,6 +115,8 @@ def main(name, rehearsal):
             np.savez_compressed(tmp, days=days.strftime("%Y-%m-%d").to_numpy(str), **p)
             tmp.replace(f)
             log("month", m, "done")
+    if worker:
+        return log("worker finished")
     parts = [np.load(out / "months" / f"{m}.npz") for m in months]
     days = data.days[test]
     if list(np.concatenate([q["days"] for q in parts])) != list(days.strftime("%Y-%m-%d")):
@@ -159,7 +169,9 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--verdict":
         verdict("results_rehearsal" if "--rehearsal" in args else "results")
-    elif args and args[0] in SETUP and set(args[1:]) <= {"--rehearsal"}:
-        main(args[0], "--rehearsal" in args)
+    elif args and args[0] in SETUP and set(args[1:]) <= {"--rehearsal", "--epochs-only"}:
+        main(args[0], "--rehearsal" in args, "--epochs-only" in args)
+    elif len(args) >= 3 and args[0] in SETUP and args[1] == "--worker" and set(args[3:]) <= {"--rehearsal"}:
+        main(args[0], "--rehearsal" in args, worker=tuple(map(int, args[2].split("/"))))
     else:
         sys.exit(__doc__)
