@@ -14,7 +14,10 @@
 ## What this means
 
 - The load data downloaded by this project through the REST API are the **latest** versions.
-- The migration date of item 6.1.A was not given, so it is not known how much of 2015-2025 the folder covers.
+- ENTSO-E's help page "Migration of Transparency Platform data items to a newer technology" (article 30195539966865,
+  updated 16 January 2026, read 15 December 2026) lists **10 November 2025** for 6.1.A and 6.1.B. The column is headed
+  "(Planned) Delivery date" and the page says dates may change, so the actual start in the folder still has to be checked.
+- If that date holds, the folder covers at most the last 52 of the 731 test days, and no training or validation day.
 - The operator's day-ahead forecast stays a descriptive reference only, as the protocol already says.
 
 ## Open point for the protocol

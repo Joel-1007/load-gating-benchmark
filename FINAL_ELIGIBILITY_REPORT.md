@@ -129,7 +129,7 @@ The two extra French days are 14 July and 19 August 2025, both within 0.01 °C o
 
 ## 8. Limitations to carry into the paper
 
-- **Load vintages.** The load values are the latest revised ones. ENTSO-E replied on 15 December 2026 (ticket 9484061) that original versions can be downloaded only for the period after a platform migration, whose date it did not give. It is checking whether earlier ones can be provided. See `docs/decisions/2026-12-15_entsoe_load_vintages.md`.
+- **Load vintages.** The load values are the latest revised ones. ENTSO-E replied on 15 December 2026 (ticket 9484061) that original versions can be downloaded only for the period after a platform migration. Its help page lists 10 November 2025 for this item, which would cover at most the last 52 of the 731 test days. It is checking whether earlier ones can be provided. See `docs/decisions/2026-12-15_entsoe_load_vintages.md`.
 - **Repeated values.** ENTSO-E's file format leaves out a value that equals the previous one. A real gap could therefore look like constant load. The French national load has one run of three equal hours, on 29 April 2022, and the Italian has none, so long hidden gaps are unlikely.
 - **Source correctness.** Matching checksums show that the files were copied correctly, not that the source values are right.
 - **Forecast publication.** That the weather forecasts were published before the issue time is verified only from April 2021.
@@ -160,7 +160,7 @@ Scripts: `final_eligibility.py` and `verify_final_eligibility.py`.
 1. Review this report.
 2. Decide the threshold question in section 7.
 3. Obtain co-author approval of the protocol.
-4. Find out which dates the original load versions cover, and decide how the protocol treats partial coverage.
+4. Decide how the protocol treats load versions that cover only part of the period, and record ENTSO-E's reply on the earlier years.
 
 Model training needs separate authorisation.
 
