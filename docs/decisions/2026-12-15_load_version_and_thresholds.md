@@ -19,3 +19,7 @@
 
 **Unchanged:** hypothesis, countries, periods, controls, margin, 40-day minimum, seeds, bootstrap and success rule.
 Nothing is frozen by this note, and model training is not authorised.
+
+**Cut-off for decision 1:** 22 December 2026, set by the project lead on 15 December 2026. If ENTSO-E has not provided
+original versions for the earlier years by the end of that day, final revised load is used and later replies do not
+reopen the choice.
