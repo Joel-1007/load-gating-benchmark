@@ -34,9 +34,10 @@ Approved on 15 December 2026 (note DN-5) and added to the protocol.
 
 Epochs are compared on the seed-ensemble forecast, which is the protocol's primary forecast.
 
-## Still open
+LightGBM follows note DN-6: one model per clock hour, untuned, same inputs and refit days as the networks plus the gate
+signal. It is a reference only.
 
-- **LightGBM settings** are not in the protocol. The code uses one model per clock hour on the same inputs, absolute-error
-  loss, 100 trees and the library's default settings, untuned. It is a reference only and does not enter the success rule.
+## Not written
+
 - **GARCH signal:** not implemented, as decided (exploratory, note DN-1).
 - **Run script** for the real data: to be written after the freeze.

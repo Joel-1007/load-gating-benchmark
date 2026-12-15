@@ -212,7 +212,23 @@ def test_references_and_tables():
     new = np.asarray(days >= "2016-10-01")
     Y = D.Y[new]
     np.testing.assert_array_equal(references.to_days(load, days, TZ), D.Y)
-    e = {"naive": references.seasonal_naive(D, new), "lightgbm": references.lightgbm(D, ["2016-10", "2016-11"])}
+    z, months = np.random.default_rng(0).normal(size=len(days)), ["2016-10", "2016-11"]
+    got, trees, record = references.lightgbm(D, z, months)
+    e = {"naive": references.seasonal_naive(D, new), "lightgbm": trees}
+    # same test days as the networks, and the same result when run again
+    net_days, _ = experiment.run(D, z, months, epochs=1, seeds=[0], configs=["real"], synthetic=True)
+    assert got.equals(net_days)
+    np.testing.assert_array_equal(trees, references.lightgbm(D, z, months)[1])
+    # targets from the last day of September onwards are unknown at the first October forecast
+    later = dataset.Data(D.days, D.X, np.where((days >= "2016-09-30")[:, None, None], D.Y + 1e5, D.Y), D.names)
+    np.testing.assert_allclose(references.lightgbm(later, z, months[:1])[1] - 1e5, trees[:31], atol=1e-6)
+    # what was approved is what ran, on the pinned version
+    ran = record["effective_parameters"]
+    assert (ran["objective"], ran["num_iterations"], ran["learning_rate"], ran["num_leaves"], ran["seed"]) == \
+        ("regression_l1", "100", "0.1", "31", "0")
+    pinned = [x for x in open(Path(__file__).parent.parent / "requirements-model.txt") if x.startswith("lightgbm==")]
+    assert pinned == [f"lightgbm=={record['lightgbm_version']}\n"]
+    assert record["inputs"][:-1] == D.names and record["inputs"][-1] == "gate_signal_z"
     i = list(days[new]).index(pd.Timestamp("2016-11-10"))
     at = lambda s: load[pd.Timestamp(s, tz=TZ).tz_convert("UTC")]
     assert e["naive"][i, 0, 5] == pytest.approx(at("2016-11-10 05:00") - at("2016-11-03 05:00"))
