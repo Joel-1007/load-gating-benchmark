@@ -1,0 +1,64 @@
+country,period,day,missing_target_hours,long_input_gap
+FR,baseline first fit,2015-05-12,1,
+FR,January 2016,2016-01-31,1,
+FR,training,2016-08-01,2,
+FR,training,2016-09-19,1,
+FR,training,2016-10-30,2,
+FR,training,2017-02-05,4,
+FR,training,2017-02-06,9,
+FR,training,2017-02-07,0,D-1 to 08:00; D-2
+FR,training,2017-02-08,0,D-2
+FR,training,2017-02-12,0,D-7
+FR,training,2017-02-13,0,D-7
+FR,training,2017-03-30,2,
+FR,training,2017-10-03,2,
+FR,training,2017-10-29,1,
+FR,training,2017-11-17,1,
+FR,training,2018-04-26,1,
+FR,training,2018-06-13,1,
+FR,training,2018-08-12,5,
+FR,training,2018-08-14,0,D-2
+FR,training,2018-08-19,0,D-7
+FR,training,2018-10-04,5,
+FR,training,2018-10-05,0,D-1 to 08:00
+FR,training,2018-10-06,0,D-2
+FR,training,2018-10-11,0,D-7
+FR,training,2018-10-15,1,
+FR,training,2018-10-28,1,
+FR,training,2018-12-14,3,
+FR,training,2018-12-15,0,D-1 to 08:00
+FR,training,2018-12-16,0,D-2
+FR,training,2018-12-21,0,D-7
+FR,training,2019-04-15,2,
+FR,training,2019-07-25,5,
+FR,training,2019-07-26,0,D-1 to 08:00
+FR,training,2019-07-27,0,D-2
+FR,training,2019-08-01,0,D-7
+FR,training,2019-10-27,1,
+FR,training,2020-10-25,1,
+FR,training,2020-12-07,1,
+FR,training,2021-01-03,1,
+FR,training,2021-02-24,1,
+FR,training,2021-05-12,1,
+FR,training,2021-05-19,1,
+FR,training,2021-06-03,1,
+FR,training,2021-10-31,2,
+FR,training,2021-11-17,1,
+FR,training,2021-11-18,1,
+FR,training,2022-01-10,6,
+FR,training,2022-01-12,1,D-2
+FR,training,2022-01-17,1,D-7
+FR,training,2022-01-19,2,
+FR,training,2022-01-27,1,
+FR,training,2022-01-28,4,
+FR,training,2022-02-20,1,
+FR,training,2022-08-05,3,
+FR,training,2022-08-07,0,D-2
+FR,training,2022-08-12,0,D-7
+FR,training,2022-09-29,2,
+FR,validation,2023-01-12,2,
+FR,validation,2023-03-26,1,
+FR,validation,2023-04-17,2,
+FR,test,2025-12-10,5,
+FR,test,2025-12-12,0,D-2
+FR,test,2025-12-17,0,D-7
