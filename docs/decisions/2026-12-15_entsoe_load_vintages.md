@@ -24,3 +24,15 @@
 
 The protocol says to use dated vintages if they can be obtained, and otherwise to use final revised load for all models.
 It does not say what to do if they exist for only part of the period.
+
+## Second reply (recorded 15 December 2026)
+
+ENTSO-E was told that the dataset has to be fixed on 22 December 2026. It answered (paraphrased) that extracting the
+earlier versions by then is unlikely. The end of the first quarter of 2027 is more likely, and this is still to be
+confirmed by its IT provider.
+
+**Consequence under DN-3:** unless the files arrive by 22 December 2026, final revised load is used for all models, and a
+later delivery does not reopen that choice.
+
+**Wording for the paper:** original versions exist, but could not be provided before the dataset was fixed. The paper must
+not say that no original versions exist.
