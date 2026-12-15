@@ -1,0 +1,65 @@
+country-days downloaded but failing the weather rule: 0
+                              days  eligible
+country period                              
+FR      baseline_first_fit     350       348
+        baseline_errors_only    31        30
+        training              2526      2462
+        validation             365       362
+        test                   731       727
+IT      baseline_first_fit     350       349
+        baseline_errors_only    31        31
+        training              2526      2517
+        validation             365       365
+        test                   731       730
+
+Reasons (a day can have several)
+ country  period                reasons                           
+FR       baseline_first_fit    weather                                1
+                               missing_target_load                    1
+         baseline_errors_only  missing_target_load                    1
+         training              weather                                3
+                               under_144_errors                       6
+                               missing_target_load                   36
+                               long_input_gap                        17
+                               missing_target_load;long_input_gap     2
+         validation            missing_target_load                    3
+         test                  weather                                1
+                               missing_target_load                    1
+                               long_input_gap                         2
+IT       baseline_first_fit    weather                                1
+         training              weather                                3
+                               under_144_errors                       6
+         test                  weather                                1
+dtype: int64
+
+144-hour rule
+                     days  all168  under144  lowest
+country period                                    
+FR      training    2526    2265         6     120
+        validation   365     344         0     166
+        test         731     716         0     144
+IT      training    2526    2508         6     120
+        validation   365     365         0     168
+        test         731     723         0     144
+lowest among eligible {('FR', 'test'): 144, ('FR', 'training'): 144, ('FR', 'validation'): 166, ('IT', 'test'): 144, ('IT', 'training'): 144, ('IT', 'validation'): 168}
+days failing only this rule: [['FR', '2016-02-24', 136], ['FR', '2016-02-25', 120], ['FR', '2016-02-26', 120], ['FR', '2016-02-27', 120], ['FR', '2016-02-28', 120], ['FR', '2016-02-29', 128], ['IT', '2016-02-24', 136], ['IT', '2016-02-25', 120], ['IT', '2016-02-26', 120], ['IT', '2016-02-27', 120], ['IT', '2016-02-28', 120], ['IT', '2016-02-29', 128]]
+
+Thresholds and count sensitivity
+('FR', 'weather-eligible', 2523, np.float64(1.408), np.float64(28.819), 85)
+('FR', 'fully eligible', 2462, np.float64(1.443), np.float64(28.805), 87)
+('IT', 'weather-eligible', 2523, np.float64(4.209), np.float64(32.133), 56)
+('IT', 'fully eligible', 2517, np.float64(4.208), np.float64(32.137), 56)
+
+Stress days lost to eligibility: []
+FR stress 85 cold 32 hot 53 | weeks 30 cold 12 hot 18 | days per week {1: 11, 2: 5, 3: 4, 4: 3, 5: 4, 6: 1, 7: 2} | year {'2025': 54, '2024': 31} | month {'01': 21, '02': 3, '03': 1, '06': 12, '07': 14, '08': 24, '09': 3, '11': 2, '12': 5}
+IT stress 56 cold 11 hot 45 | weeks 18 cold 6 hot 12 | days per week {1: 5, 2: 2, 3: 4, 4: 2, 5: 4, 7: 1} | year {'2024': 31, '2025': 25} | month {'01': 9, '06': 6, '07': 15, '08': 23, '09': 1, '11': 1, '12': 1}
+identical to pilot stress list: True
+
+Exclusions by year {('FR', '2016'): 12, ('FR', '2017'): 10, ('FR', '2018'): 15, ('FR', '2019'): 6, ('FR', '2020'): 2, ('FR', '2021'): 8, ('FR', '2022'): 11, ('FR', '2023'): 3, ('FR', '2024'): 1, ('FR', '2025'): 3, ('IT', '2016'): 9, ('IT', '2024'): 1}
+by month {('FR', '01'): 8, ('FR', '02'): 16, ('FR', '03'): 2, ('FR', '04'): 3, ('FR', '05'): 2, ('FR', '06'): 2, ('FR', '07'): 3, ('FR', '08'): 8, ('FR', '09'): 4, ('FR', '10'): 12, ('FR', '11'): 3, ('FR', '12'): 8, ('IT', '02'): 8, ('IT', '09'): 2}
+by weekday (0=Mon) {('FR', 0): 12, ('FR', 1): 5, ('FR', 2): 11, ('FR', 3): 12, ('FR', 4): 10, ('FR', 5): 4, ('FR', 6): 17, ('IT', 0): 2, ('IT', 1): 2, ('IT', 2): 1, ('IT', 3): 1, ('IT', 4): 1, ('IT', 5): 1, ('IT', 6): 2}
+FR training mean tmin/tmax kept vs excluded
+           tmin_c  tmax_c
+eligible                
+False       9.06   15.56
+True       10.24   16.95
