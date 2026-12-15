@@ -9,7 +9,7 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from gating import baseline, dataset, evaluate, experiment, network
+from gating import baseline, dataset, evaluate, experiment, network, references
 
 TZ = ZoneInfo("Europe/Paris")
 
@@ -185,3 +185,46 @@ def test_real_inputs_assemble(country, counts):
     true = [(b.tz_localize(tz) - a.tz_localize(tz)) // pd.Timedelta(hours=1)
             for a, b in zip(D.days, D.days + pd.Timedelta(days=1))]
     assert np.array_equal(n, true) and np.isfinite(D.X).all()
+
+
+def test_epoch_choice():
+    load, temp = made_up()
+    days = pd.date_range("2015-06-01", "2016-06-30")
+    D = dataset.assemble(load, temp, days, TZ, set())
+    z = np.random.default_rng(0).normal(size=len(days))
+    n, t = experiment.choose_epochs(D, z, year=2016, most=12, seeds=[0, 1], synthetic=True)
+    assert list(t.columns) == ["real", *network.PRIMARY] and len(t) == 12
+    assert n == t.mean(axis=1).idxmin()
+    # the path after k epochs is the model trained for k epochs
+    tr, va = dataset.training_rows(days, "2016-01-01"), days.year == 2016
+    a = [network.fit_predict(D.X[tr], D.Y[tr], z[tr], D.X[va], z[va], "shuffled", s, 5) for s in (0, 1)]
+    assert t.shuffled[5] == pytest.approx(evaluate.daily_mae(D.Y[va], np.mean(a, axis=0)).mean())
+
+
+def test_references_and_tables():
+    try:
+        import lightgbm  # noqa: F401
+    except OSError:
+        pytest.skip("LightGBM cannot load here (no OpenMP library); this test runs on lidcns")
+    load, temp = made_up()
+    days = pd.date_range("2015-02-01", "2016-11-30")
+    D = dataset.assemble(load, temp, days, TZ, set())
+    new = np.asarray(days >= "2016-10-01")
+    Y = D.Y[new]
+    np.testing.assert_array_equal(references.to_days(load, days, TZ), D.Y)
+    e = {"naive": references.seasonal_naive(D, new), "lightgbm": references.lightgbm(D, ["2016-10", "2016-11"])}
+    i = list(days[new]).index(pd.Timestamp("2016-11-10"))
+    at = lambda s: load[pd.Timestamp(s, tz=TZ).tz_convert("UTC")]
+    assert e["naive"][i, 0, 5] == pytest.approx(at("2016-11-10 05:00") - at("2016-11-03 05:00"))
+    a = evaluate.accuracy(e, {"all": np.ones(new.sum(), bool)}).set_index("model")
+    assert a.mae["lightgbm"] < a.mae["naive"] and (a.rmse >= a.mae).all()
+    assert evaluate.by_hour(e, np.ones(new.sum(), bool)).shape == (24, 2)
+    p = {"real": np.stack([np.nan_to_num(Y[:, 0])] * 3), **{k: np.zeros((3, len(Y), 24)) for k in network.PRIMARY}}
+    assert evaluate.seed_wins(Y, p, np.ones(len(Y)))[1] == dict.fromkeys(network.PRIMARY, 1.0)
+
+
+def test_epoch_choice_refuses_real_data():
+    if experiment.AUTHORISATION.exists():
+        pytest.skip("training has been authorised")
+    with pytest.raises(PermissionError):
+        experiment.choose_epochs(None, None)

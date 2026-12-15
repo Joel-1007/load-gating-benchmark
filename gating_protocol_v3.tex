@@ -51,11 +51,11 @@ Actual total load (item 6.1.A) and the day-ahead total load forecast (item 6.1.B
 \item Weather: the 00 UTC run above. Publication before the issue time is verified only from April 2021 (see Weather forecasts).
 \item Calendar: weekday, annual cycle and public holidays.
 \item Clock changes: observations are indexed in UTC, and the 24 outputs correspond to local clock hours. On a 23 h day the absent hour is masked. On a 25 h day both observations of the repeated hour are scored against that output, so none is discarded. Daily MAE averages over the actual 23, 24 or 25 hours. Only in lagged input profiles is a missing hour interpolated and a repeated hour averaged.
-\item Revisions: if dated data vintages can be obtained, use them. Otherwise final revised load is used for all models, and the study is described as retrospective. Vintages that cover only part of the study period do not count as obtained: original and revised values are not mixed.
+\item Revisions: if dated data vintages can be obtained, use them. Otherwise final revised load is used for all models, and the study is described as retrospective. Vintages that cover only part of the study period do not count as obtained: original and revised values are not mixed. If original versions for the earlier years arrive after the dataset is frozen, the analysis is repeated with them as a secondary robustness check, which cannot change the main result.
 \end{itemize}
 
 \subsection{Refitting}
-Architecture, learning rate and number of epochs are chosen on 2023 using models trained to the end of 2022, then frozen. Each test month is forecast by a model refitted on all complete days available before that month, starting from February 2016. No test observation affects any modelling choice.
+Architecture and learning rate are fixed in advance (see Networks). Only the number of epochs is chosen on 2023, using models trained to the end of 2022, then frozen: for each country, from 1 to 200, the number with the lowest validation MAE averaged over the real gate and the three primary controls. It is used for every configuration. Each test month is forecast by a model refitted on all complete days available before that month, starting from February 2016. The last day of the previous month is left out, because its load is not complete when the first forecast of the month is issued; the same applies to the baseline and to the validation forecasts. No test observation affects any modelling choice.
 
 \section{Stress days}
 Let $q^{\min}_{05}$ be the 5th percentile of daily minimum and $q^{\max}_{95}$ the 95th percentile of daily maximum GFS forecast temperature, both from the training period only. Every training day with valid weather is used, including days dropped from the models for load or baseline-error reasons. Test day $D$ is a stress day if
@@ -78,7 +78,9 @@ One network forecasts the whole day. Input $x_D$: the 24 hourly loads of $D-2$ a
 \[
 h_1 = \phi(W_1 x_D + b_1), \quad h_2 = \phi(W_2 h_1 + b_2), \quad g = \operatorname{sigmoid}(w s_D + c), \quad \hat{y}_D = W_o (h_2 \odot g) + b_o,
 \]
-with $h_1 \in \mathbb{R}^{64}$, $h_2, w, c, g \in \mathbb{R}^{32}$, ReLU $\phi$ and $W_o \in \mathbb{R}^{24 \times 32}$.
+Calendar terms are the weekday (seven indicators), one yearly sine and cosine, and an indicator for a national public holiday on $D$. On clock-change days the temperature input follows the rule for lagged load.
+
+Here $h_1 \in \mathbb{R}^{64}$, $h_2, w, c, g \in \mathbb{R}^{32}$, ReLU $\phi$ and $W_o \in \mathbb{R}^{24 \times 32}$.
 
 \medskip
 \noindent\begin{tabularx}{\textwidth}{@{}lYl@{}}
@@ -98,13 +100,13 @@ A constant gate can be absorbed into the output weights, $W_o' = W_o\,\mathrm{di
 
 Shuffled values: within each training window, $z$ is randomly permuted across days; each validation or test day receives a random draw from the training window. Permutations are generated in advance from the model seed.
 
-Training: Adam, initial learning rate $10^{-3}$, batch size 32 days, MAE loss, number of epochs fixed on the validation year. Ten seeds, identical across configurations. The primary forecast is the seed-ensemble mean. A GARCH(1,1) volatility of $e_t$ as an alternative signal is exploratory.
+Training: Adam, initial learning rate $10^{-3}$, batch size 32 days, MAE loss over all existing hours in the batch, number of epochs fixed on the validation year. Each input is scaled by its mean and standard deviation in the training window, and load by a single mean and standard deviation. For a given seed all configurations start from the same trunk and output weights and see the same batches; $w$ and $c$ start at zero. Ten seeds, identical across configurations. The primary forecast is the seed-ensemble mean. A GARCH(1,1) volatility of $e_t$ as an alternative signal is exploratory.
 
 \section{Reference forecasts}
 Seasonal naive (same hour seven days earlier), the regression $B$, and LightGBM with the same information. For ENTSO-E the operator's published day-ahead forecast is also reported. Its deadline is two hours before day-ahead gate closure, but the archived value may include later updates and its inputs differ, so it is a descriptive reference only.
 
 \section{Evaluation and success rule}
-MAE is primary and RMSE secondary, reported by country and target hour. For each control $k$, let $d_D = \mathrm{MAE}^{\mathrm{real}}_D - \mathrm{MAE}^{k}_D$ be the paired daily difference. Confidence intervals come from a bootstrap that resamples whole calendar weeks (10{,}000 replicates). For each seed separately, also report its results and the share of seeds in which the real gate beats each control on stress days. The confirmatory test concerns the ten-seed ensemble only; single-seed results are a robustness analysis. For each control $k$, on stress days and on all days, report the effect size
+MAE is primary and RMSE secondary, reported by country and target hour. For each control $k$, let $d_D = \mathrm{MAE}^{\mathrm{real}}_D - \mathrm{MAE}^{k}_D$ be the paired daily difference. Confidence intervals come from a bootstrap that resamples whole calendar weeks (10{,}000 replicates). All weeks of the test period are resampled; for stress days the mean is taken over the stress days drawn. For each seed separately, also report its results and the share of seeds in which the real gate beats each control on stress days. The confirmatory test concerns the ten-seed ensemble only; single-seed results are a robustness analysis. For each control $k$, on stress days and on all days, report the effect size
 \[
 \Delta_k = 100 \times \frac{\mathrm{MAE}_k - \mathrm{MAE}_{\mathrm{real}}}{\mathrm{MAE}_k}.
 \]

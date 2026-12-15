@@ -8,19 +8,21 @@ Implements `gating_protocol_v3.tex`. **Tested on made-up data only. No model has
 | `dataset.py` | Inputs and targets per day, clock changes, short gaps, what is known at 10:00 on D-1 |
 | `baseline.py` | Regression baseline, stored errors, gate signal |
 | `network.py` | The network, its five configurations, training on one window |
-| `experiment.py` | Monthly refits over seeds and configurations |
-| `evaluate.py` | Daily MAE, whole-week bootstrap, success rule |
+| `experiment.py` | Choice of epochs; monthly refits over seeds and configurations |
+| `references.py` | Seasonal naive and LightGBM; the baseline's and the operator's errors in the same layout |
+| `evaluate.py` | Daily MAE, whole-week bootstrap, success rule, result tables |
 | `real.py` | Loads the audited real data; fits nothing |
 
-Run the tests: `.venv-model/bin/python -m pytest tests` (packages in `requirements-model.txt`).
+Run the tests: `.venv-model/bin/python -m pytest tests` (packages in `requirements-model.txt`), or on lidcns
+in the image built from `Dockerfile.model`. The LightGBM test runs only on lidcns, because the Mac has no OpenMP library.
 
-## Choices the protocol leaves open
+## Details settled while coding
 
-The code needs an answer to each. The current setting is a proposal and has to be approved before the freeze.
+Approved on 15 December 2026 (note DN-5) and added to the protocol.
 
-| # | Question | Current setting |
+| # | Question | Setting |
 |---|---|---|
-| 1 | How is the number of epochs chosen on 2023, and is it shared? | Not coded. Proposal: try 1 to 200, take the one with the lowest 2023 MAE averaged over the real gate and the three primary controls, per country. Same number for every configuration |
+| 1 | How is the number of epochs chosen on 2023, and is it shared? | Try 1 to 200, take the one with the lowest 2023 MAE averaged over the real gate and the three primary controls, per country. Same number for every configuration |
 | 2 | Are architecture and learning rate tuned? | No. The protocol already gives 64/32 units and 0.001, so only epochs are chosen |
 | 3 | Last day of the month before a refit | Left out of training: its load is not complete at 10:00 on that day, when the first forecast of the month is issued |
 | 4 | Scaling | Each input by its training-window mean and standard deviation; load by one mean and one standard deviation for all hours |
@@ -30,5 +32,11 @@ The code needs an answer to each. The current setting is a proposal and has to b
 | 8 | Bootstrap for stress days | Resample all calendar weeks of the test period and average over the stress days drawn |
 | 9 | Training loss | Mean absolute error over all hours in the batch that exist |
 
-Not coded yet: epoch selection, LightGBM (its settings are not in the protocol), the operator's forecast as a
-reference, RMSE and per-hour tables, and the exploratory GARCH signal.
+Epochs are compared on the seed-ensemble forecast, which is the protocol's primary forecast.
+
+## Still open
+
+- **LightGBM settings** are not in the protocol. The code uses one model per clock hour on the same inputs, absolute-error
+  loss, 100 trees and the library's default settings, untuned. It is a reference only and does not enter the success rule.
+- **GARCH signal:** not implemented, as decided (exploratory, note DN-1).
+- **Run script** for the real data: to be written after the freeze.

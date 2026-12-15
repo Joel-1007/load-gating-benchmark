@@ -45,3 +45,29 @@ def compare(Y, preds, days, stress, reps=10_000, seed=0, margin=0.01):
 def supported(results):
     """Every comparison must pass in every country."""
     return all(r.passed.all() and len(r) == 2 * len(PRIMARY) for r in results.values())
+
+
+def errors(Y, pred):
+    return Y - pred[:, None, :]
+
+
+def accuracy(errs, groups):
+    """MAE and RMSE for each model and group of days. errs: name -> (n, 2, 24); groups: name -> day mask.
+
+    MAE is the mean of daily MAEs, as in the success rule; RMSE is over all hours.
+    """
+    return pd.DataFrame([dict(model=k, days=g, n=int(m.sum()), mae=np.nanmean(np.abs(e[m]), axis=(1, 2)).mean(),
+                              rmse=np.sqrt(np.nanmean(e[m] ** 2)))
+                         for k, e in errs.items() for g, m in groups.items() if m.any()])
+
+
+def by_hour(errs, keep):
+    return pd.DataFrame({k: np.nanmean(np.abs(e[keep]), axis=(0, 1)) for k, e in errs.items()},
+                        index=pd.RangeIndex(24, name="hour"))
+
+
+def seed_wins(Y, preds, stress):
+    """Each seed's stress-day MAE, and the share of seeds in which the real gate beats each control."""
+    stress = np.asarray(stress, bool)
+    t = pd.DataFrame({k: [daily_mae(Y, q)[stress].mean() for q in p] for k, p in preds.items()})
+    return t, {k: float((t["real"] < t[k]).mean()) for k in PRIMARY}

@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 
 from .dataset import training_rows
-from .network import CONFIGS, fit_predict
+from .evaluate import daily_mae
+from .network import CONFIGS, PRIMARY, fit_predict
 
 AUTHORISATION = Path(__file__).parent.parent / "docs/decisions/TRAINING_AUTHORISED.md"
 
@@ -34,3 +35,21 @@ def run(data, z, months, epochs, seeds=range(10), configs=CONFIGS, synthetic=Fal
             out[c].append(np.stack([fit_predict(data.X[tr], data.Y[tr], z[tr], data.X[te], z[te], c, s, epochs)
                                     for s in seeds]))
     return days[0].append(days[1:]), {c: np.concatenate(v, axis=1) for c, v in out.items()}
+
+
+def choose_epochs(data, z, year=2023, most=200, seeds=range(10), synthetic=False):
+    """Number of epochs with the lowest validation MAE of the seed ensemble, averaged over gate and controls.
+
+    Returns (epochs, table of validation MAE per epoch and configuration).
+    """
+    if not synthetic:
+        require_authorisation()
+    z = np.asarray(z)
+    tr, va = training_rows(data.days, f"{year}-01-01"), np.asarray(data.days.year == year)
+    table = {}
+    for c in ("real",) + PRIMARY:
+        p = np.mean([fit_predict(data.X[tr], data.Y[tr], z[tr], data.X[va], z[va], c, s, most, each_epoch=True)
+                     for s in seeds], axis=0)
+        table[c] = [daily_mae(data.Y[va], q).mean() for q in p]
+    table = pd.DataFrame(table, index=pd.RangeIndex(1, most + 1, name="epochs"))
+    return int(table.mean(axis=1).idxmin()), table
