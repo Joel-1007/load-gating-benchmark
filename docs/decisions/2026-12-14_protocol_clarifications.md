@@ -1,7 +1,7 @@
 # Decision note DN-2: six protocol clarifications
 
 **Date:** 14 December 2026
-**Status:** approved by the project lead (Joel John). Co-author approval is still pending.
+**Status:** approved by the project lead (Joel John). Protocol approved by the project lead on 15 December 2026 (DN-4).
 **Source:** section 6 of `PILOT_REPORT.md`. The original text is in Git at commit `49ee134`.
 
 | # | Clarification | Where in `gating_protocol_v3.tex` |

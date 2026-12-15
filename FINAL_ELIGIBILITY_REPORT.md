@@ -1,7 +1,7 @@
 # Final eligibility report
 
 **Date:** 15 December 2026
-**Status:** approved by the project lead (Joel John) on 15 December 2026. Co-author approval is pending. Nothing in this report is frozen yet, and no model has been trained.
+**Status:** approved by the project lead (Joel John) on 15 December 2026. Nothing in this report is frozen yet, and no model has been trained.
 
 ## Summary
 
@@ -159,7 +159,7 @@ Scripts: `final_eligibility.py` and `verify_final_eligibility.py`.
 
 1. ~~Review this report.~~ Approved by the project lead on 15 December 2026.
 2. ~~Decide the threshold question in section 7.~~ Done, note DN-3.
-3. Obtain co-author approval of the protocol.
+3. ~~Approve the protocol.~~ Approved by the project lead on 15 December 2026; co-authors review the manuscript.
 4. Record ENTSO-E's reply on the earlier years. The cut-off is 22 December 2026: if the earlier years have not been provided by then, final revised load is used (note DN-3).
 
 Model training needs separate authorisation.

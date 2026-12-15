@@ -1,7 +1,7 @@
 # Decision note DN-3: load version and stress thresholds
 
 **Date:** 15 December 2026
-**Status:** approved by the project lead (Joel John). Co-author approval is still pending.
+**Status:** approved by the project lead (Joel John). Protocol approved by the project lead on 15 December 2026 (DN-4).
 
 | # | Decision | Where in `gating_protocol_v3.tex` |
 |---|---|---|
