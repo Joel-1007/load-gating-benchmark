@@ -9,7 +9,7 @@
 - The recalculated stress-day counts are **85 for France and 56 for Italy**, both above the protocol's minimum of 40. They are the same days as in the pilot.
 - Every stress day has all 168 baseline-error hours available.
 - Italy's 56 stress days fall in only 18 separate weeks, so its results will be less precise than the day count suggests.
-- One reading of the protocol needs a decision before the freeze: which training days set the stress thresholds (section 7).
+- The thresholds use all training days with valid weather, approved on 15 December 2026 (section 7).
 
 ## 1. Rules applied
 
@@ -114,7 +114,7 @@ All other 96,347 hours agree within 1 MW.
 
 **Treatment.** The national series is kept unchanged, as the protocol specifies, and the zone sum is not used. The four days stay eligible: two are in training and two in the test period. None is a stress day. ENTSO-E can be asked about these dates.
 
-## 7. Decision needed: which days set the thresholds
+## 7. Decision taken: which days set the thresholds
 
 The protocol removes days with missing weather from the thresholds. It does not say whether training days dropped for load reasons should also be removed. This changes the French count slightly.
 
@@ -125,7 +125,7 @@ The protocol removes days with missing weather from the thresholds. It does not 
 
 The two extra French days are 14 July and 19 August 2025, both within 0.01 °C of the hot threshold.
 
-**Recommendation:** use all training days with valid weather. It follows the protocol's wording, it was the method used in the pilot, and it keeps the definition of temperature stress independent of load data. This report uses it throughout. It is a clarification, not a new rule, but both counts were known when it was written, so it should be recorded that way.
+**Decision (approved 15 December 2026, note DN-3):** use all training days with valid weather. It follows the protocol's wording, it was the method used in the pilot, and it keeps the definition of temperature stress independent of load data. This report uses it throughout. It is a clarification, not a new rule, but both counts were known when it was written, so it should be recorded that way.
 
 ## 8. Limitations to carry into the paper
 
@@ -158,9 +158,9 @@ Scripts: `final_eligibility.py` and `verify_final_eligibility.py`.
 ## 11. Before the freeze
 
 1. Review this report.
-2. Decide the threshold question in section 7.
+2. ~~Decide the threshold question in section 7.~~ Done, note DN-3.
 3. Obtain co-author approval of the protocol.
-4. Decide how the protocol treats load versions that cover only part of the period, and record ENTSO-E's reply on the earlier years.
+4. Record ENTSO-E's reply on the earlier years. Final revised load is used unless they can be provided before the freeze (note DN-3).
 
 Model training needs separate authorisation.
 

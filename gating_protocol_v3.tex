@@ -6,7 +6,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \title{Does Error-Variability Gating Help Day-Ahead Load Forecasting\\ on Temperature-Stress Days?\\[4pt] \large Experimental protocol, draft 3 with clarifications (for co-author approval)}
 \author{}
-\date{11 December 2026; clarified 14 December 2026}
+\date{11 December 2026; clarified 14 and 15 December 2026}
 \begin{document}
 \maketitle
 
@@ -51,14 +51,14 @@ Actual total load (item 6.1.A) and the day-ahead total load forecast (item 6.1.B
 \item Weather: the 00 UTC run above. Publication before the issue time is verified only from April 2021 (see Weather forecasts).
 \item Calendar: weekday, annual cycle and public holidays.
 \item Clock changes: observations are indexed in UTC, and the 24 outputs correspond to local clock hours. On a 23 h day the absent hour is masked. On a 25 h day both observations of the repeated hour are scored against that output, so none is discarded. Daily MAE averages over the actual 23, 24 or 25 hours. Only in lagged input profiles is a missing hour interpolated and a repeated hour averaged.
-\item Revisions: if dated data vintages can be obtained, use them. Otherwise final revised load is used for all models, and the study is described as retrospective.
+\item Revisions: if dated data vintages can be obtained, use them. Otherwise final revised load is used for all models, and the study is described as retrospective. Vintages that cover only part of the study period do not count as obtained: original and revised values are not mixed.
 \end{itemize}
 
 \subsection{Refitting}
 Architecture, learning rate and number of epochs are chosen on 2023 using models trained to the end of 2022, then frozen. Each test month is forecast by a model refitted on all complete days available before that month, starting from February 2016. No test observation affects any modelling choice.
 
 \section{Stress days}
-Let $q^{\min}_{05}$ be the 5th percentile of daily minimum and $q^{\max}_{95}$ the 95th percentile of daily maximum GFS forecast temperature, both from the training period only. Test day $D$ is a stress day if
+Let $q^{\min}_{05}$ be the 5th percentile of daily minimum and $q^{\max}_{95}$ the 95th percentile of daily maximum GFS forecast temperature, both from the training period only. Every training day with valid weather is used, including days dropped from the models for load or baseline-error reasons. Test day $D$ is a stress day if
 \[
 \min_h \widehat{T}_{D,h} < q^{\min}_{05} \quad\text{or}\quad \max_h \widehat{T}_{D,h} > q^{\max}_{95}.
 \]
