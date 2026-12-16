@@ -36,3 +36,8 @@ later delivery does not reopen that choice.
 
 **Wording for the paper:** original versions exist, but could not be provided before the dataset was fixed. The paper must
 not say that no original versions exist.
+
+## Third reply (16 December 2026)
+
+ENTSO-E keeps the request open and will write once its IT provider has finished the technical investigation. No date was given.
+This concerns only the secondary robustness check (DN-5, part B).
