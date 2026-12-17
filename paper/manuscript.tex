@@ -1,22 +1,24 @@
 \documentclass[11pt]{article}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,tabularx,xcolor}
+\usepackage{amsmath,amssymb,booktabs,tabularx,xcolor,graphicx}
+\usepackage[round]{natbib}
+\graphicspath{{../exploratory/figures/}}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\todo}[1]{\textcolor{red}{[TO DO: #1]}}
-\title{Does Error-Variability Gating Help Day-Ahead Load Forecasting on Temperature-Stress Days?}
+\title{Does Error-Variability Gating Improve Day-Ahead Load Forecasting? A Placebo-Controlled Evaluation on Three Datasets}
 \author{Joel John \and \todo{co-authors and affiliations}}
-\date{Working draft, 15 December 2026. Results are not yet available.}
+\date{Draft for co-author review, 17 December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Forecasting electricity load is hardest on unusually cold and hot days. We test whether a neural network forecasts these days better when part of it is scaled by a gate driven by the recent variability of a simple baseline's errors. The gated network is compared with three controls: the same network without a gate, with a gate driven by shuffled values of the signal, and with the signal supplied as an ordinary input. The confirmatory test uses national load for France and Italy in 2024--2025 and archived weather forecasts. The stress-day definition, the controls and the success rule were fixed before any model was fitted. \todo{main result, two sentences}
+Recent forecast errors show when a load-forecasting model is struggling, so it is tempting to let them control a neural network. We test one such design: a gate driven by the variability of a simple baseline's errors over the past week. The question is whether it improves day-ahead forecasts on unusually cold and hot days. The gated network is compared with the same network without a gate, with a gate driven by shuffled values of the signal (a placebo), and with the signal as an ordinary input. Data, protocol, code and success rule were frozen before the confirmatory run. The test covers national load in France and Italy in 2024--2025, with archived weather forecasts. The hypothesis is not supported: the gate met the criterion in one of twelve comparisons and in none on stress days. Its stress-day error was 3.6\% (France) and 6.3\% (Italy) higher than without a gate. A secondary test on US data gave no support either. Exploratory analyses suggest why. The signal does indicate which days will be harder to forecast, but in simulations with a hidden change in the load response a gate driven by this signal brought no gain over the ungated network, while a gate given the true state cut the error by 32--45\%. A signal that predicts the size of errors need not help to reduce them. Testing this before building the signal into a model is inexpensive.
 \end{abstract}
 
 \section{Introduction}
-\todo{motivation and related work; every reference to be checked against its source}
+Electricity load depends strongly on temperature, and unusually cold or hot days matter most for a secure supply. They are also rare, so models see few of them in training \citep{lu2026extreme}. One response is to let a model adapt when conditions change. The recent errors of a simple forecast are an attractive trigger: they are available in real time, cost nothing, and grow when the usual relation between load, calendar and weather breaks down.
 
-A gate can improve a forecast for reasons unrelated to the signal that drives it. It adds parameters, it changes the optimisation, and it may simply pass on a useful input. A comparison with an ungated network alone cannot separate these explanations. We therefore ask a narrower question: on temperature-stress days, does a network gated by recent baseline-error variability have a lower mean absolute error (MAE) than
+We study a small neural network in which a gate, driven by the recent variability of a baseline's errors, scales the hidden units. Such a gate can improve a forecast for reasons unrelated to its signal. It adds parameters, it changes the optimisation, and it may simply pass on a useful input. A comparison with an ungated network alone cannot separate these explanations. We therefore ask a narrower question: on temperature-stress days, does a network gated by recent error variability have a lower mean absolute error (MAE) than
 \begin{enumerate}
 \item the same network without a gate,
 \item the same network gated by values of the signal detached from their dates, and
@@ -24,17 +26,34 @@ A gate can improve a forecast for reasons unrelated to the signal that drives it
 \end{enumerate}
 without a materially higher MAE over all days?
 
+We find no evidence that it does. The paper contributes
+\begin{itemize}
+\item a test of this mechanism against three controls, with data, code and success rule frozen before the test results were seen;
+\item results for two countries with archived weather forecasts, and for a public US dataset;
+\item exploratory analyses that separate two questions often treated as one: whether a signal predicts how large the errors will be, and whether it helps to make them smaller.
+\end{itemize}
+Our conclusions concern this signal and this network. They do not extend to gating in general.
+
+\section{Related work}
+\textbf{Load forecasting and extreme temperature.} \citet{hong2016tutorial} review load forecasting methods, and \citet{hippert2001} examine early neural network studies critically. Regression on calendar and temperature variables, including recent temperatures, is an established approach \citep{wang2016recency}. For heat and cold waves, \citet{lu2026extreme} generate synthetic extreme examples and report lower errors on 80 datasets. Their method adds training data; ours changes how the network uses a signal.
+
+\textbf{Adapting to recent errors.} Adaptive load models update their parameters as new observations arrive. This was valuable in France during the COVID-19 lockdown \citep{obst2021} and in a later forecasting competition \citep{vilmarest2022}. Such methods learn from the errors themselves, including their sign. Our signal keeps only their spread.
+
+\textbf{Gates.} Multiplicative gates are central to recurrent networks \citep{hochreiter1997} and mixtures of experts \citep{jacobs1991}, and are used to rescale hidden channels \citep{hu2018} and to suppress unused parts of forecasting models \citep{lim2021}. Two recent studies are closest to ours. \citet{dong2026} combine several load-forecasting experts with a gate that depends on each expert's MAE over the last 96 observations. \citet{lu2026garch} scale the forget gate of a recurrent network by a volatility estimate from a GARCH model, which extends the ARCH model of \citet{engle1982}, to forecast stock prices. They report lower errors than when the same estimate is an ordinary input. Their gate and data differ from ours, so the results do not contradict each other directly. They report runs under a fixed random seed, and neither paper reports a control with a shuffled signal.
+
+\textbf{Finding the source of a gain.} \citet{lipton2019} criticise studies that do not identify where an improvement comes from. Breaking the link between a variable and the outcome by permutation is a familiar remedy, used for variable importance \citep{breiman2001}; control tasks with random labels serve a similar purpose in language processing \citep{hewitt2019}. Our shuffled gate applies the same idea to a gate signal. Fixing the analysis before seeing the outcome guards against choosing it afterwards \citep{nosek2018}, and \citet{lago2021} set out good practice for evaluating energy forecasts.
+
 \section{Data}
 
 \subsection{Load}
-We use hourly actual total load (item 6.1.A) for France and Italy from the ENTSO-E Transparency Platform, January 2015 to December 2025. Values published every 15 minutes, as they are in both countries from the end of 2024, are averaged to hours. The Italian series has no missing hour. The French series lacks 93 of 96,432 hours, in 46 gaps of at most 13 hours. A gap of one or two hours in a model input is interpolated. A day with a longer input gap, or with any missing target hour, is removed for all models.
+We use hourly actual total load (item 6.1.A) for France and Italy from the ENTSO-E Transparency Platform \citep{hirth2018}, January 2015 to December 2025. Values published every 15 minutes, as they are in both countries from the end of 2024, are averaged to hours. The Italian series has no missing hour. The French series lacks 93 of 96,432 hours, in 46 gaps of at most 13 hours. A gap of one or two hours in a model input is interpolated. A day with a longer input gap, or with any missing target hour, is removed for all models.
 
 The platform's interface returns the latest published value, not the first. We asked ENTSO-E for the original publications. They exist, but could not be provided before the dataset was fixed. The study is therefore retrospective: it does not reproduce exactly what a forecaster would have known at the time.
 
 As a check, we compared the Italian national series with the sum of its bidding zones. They agree within 1~MW in all but 85 hours, on four dates. We found no documented reason for the differences, the largest of which is 2.7\% of national load, and kept the national series unchanged.
 
 \subsection{Temperature forecasts}
-Temperature comes from the 0.25-degree Global Forecast System archive (NSF NCAR dataset d084001). For each target day $D$ we use the run started at 00~UTC on $D-1$ and interpolate the 3-hourly values of 2~m temperature to hours. The same product is used for training and evaluation, so the two do not differ in their source of weather.
+Temperature comes from the 0.25-degree Global Forecast System archive \citep{gfs2015}. For each target day $D$ we use the run started at 00~UTC on $D-1$ and interpolate the 3-hourly values of 2~m temperature to hours. The same product is used for training and evaluation, so the two do not differ in their source of weather.
 
 For each country we average five cities, weighted by the 2022 population of their functional urban areas (Eurostat): Paris, Lyon, Marseille, Toulouse and Lille for France; Milan, Rome, Naples, Turin and Palermo for Italy. Paris has 64.6\% of the French weight. The result is a proxy for temperature in large cities, not a national average.
 
@@ -63,7 +82,7 @@ Calendar weeks with a stress day & 30 & 18 \\
 \end{table}
 
 \subsection{Secondary dataset}
-We repeat the analysis on the load track of the Global Energy Forecasting Competition 2014 (GEFCom2014-L): one US utility, 2005--2011, with observed temperature averaged over 25 stations. Because observed temperature is not available in advance, these results are labelled oracle. The competition asked for month-ahead probabilistic forecasts; the day-ahead point task used here is new. Training covers February 2006 to December 2008, validation 2009 and test 2010--2011. The test period has 128 stress days (64 cold, 64 hot) in 38 weeks. Load falls to about a tenth of its usual level on 28 August 2011. The date coincides with Hurricane Irene, so we treat the drop as a real outage and keep it.
+We repeat the analysis on the load track of the Global Energy Forecasting Competition 2014 \citep[GEFCom2014-L;][]{hong2016gefcom}: one US utility, 2005--2011, with observed temperature averaged over 25 stations. Because observed temperature is not available in advance, these results are labelled oracle. The competition asked for month-ahead probabilistic forecasts; the day-ahead point task used here is new. Training covers February 2006 to December 2008, validation 2009 and test 2010--2011. The test period has 128 stress days (64 cold, 64 hot) in 38 weeks. Load falls to about a tenth of its usual level on 28 August 2011. The date coincides with Hurricane Irene, so we treat the drop as a real outage and keep it.
 
 \section{Methods}
 
@@ -100,24 +119,130 @@ Constant gate & $s_D = 0$ & Optimisation check only \\
 A constant gate can be absorbed into the output weights, so it can represent exactly the same functions as the ungated network. Any difference between these two comes from optimisation.
 
 \subsection{Training}
-France and Italy are modelled separately. The networks are trained with Adam (learning rate $10^{-3}$, batches of 32 days) to minimise MAE. The only tuned quantity is the number of epochs. For each country it is the value between 1 and 200 with the lowest MAE on 2023, averaged over the real gate and the three main controls, and it is used for every configuration. Each test month is then forecast by networks retrained on all days complete before the first forecast of that month is issued. We train ten random seeds. For a given seed, all configurations start from the same shared weights and see the same batches. The main forecast is the mean over the seeds.
+France and Italy are modelled separately. The networks are trained with Adam \citep{kingma2014} (learning rate $10^{-3}$, batches of 32 days) to minimise MAE. The only tuned quantity is the number of epochs. For each country it is the value between 1 and 200 with the lowest MAE on 2023, averaged over the real gate and the three main controls, and it is used for every configuration. Each test month is then forecast by networks retrained on all days complete before the first forecast of that month is issued. We train ten random seeds. For a given seed, all configurations start from the same shared weights and see the same batches. The main forecast is the mean over the seeds.
 
 \subsection{Reference forecasts}
-For context we report the load of the same hour a week earlier, the regression baseline, and LightGBM with the same information as the gated network. LightGBM is not tuned. It consists of 24 independent models, one per hour, whereas the networks forecast the whole day jointly. For France and Italy we also report the system operator's published day-ahead forecast. It uses other inputs and may include later updates, so it is descriptive only.
+For context we report the load of the same hour a week earlier, the regression baseline, and LightGBM \citep{ke2017} with the same information as the gated network. LightGBM is not tuned. It consists of 24 independent models, one per hour, whereas the networks forecast the whole day jointly. For France and Italy we also report the system operator's published day-ahead forecast. It uses other inputs and may include later updates, so it is descriptive only.
 
 \subsection{Evaluation and success rule}
-The main measure is the daily MAE. For each control we take the difference between the daily MAE of the real gate and that of the control. Confidence bounds come from 10,000 bootstrap samples of whole calendar weeks, because neighbouring days are not independent. The hypothesis is supported only if, in both countries and against all three controls,
+The main measure is the daily MAE. For each control we take the difference between the daily MAE of the real gate and that of the control. Confidence bounds come from 10,000 bootstrap samples of whole calendar weeks, because neighbouring days are not independent \citep[see][on block resampling]{kunsch1989}. The hypothesis is supported only if, in both countries and against all three controls,
 \begin{enumerate}
 \item on stress days, the one-sided 95\% upper bound of the mean difference is below zero; and
 \item on all test days, the one-sided 95\% upper bound is below 1\% of the control's MAE.
 \end{enumerate}
 Since every comparison must pass, no correction for multiple testing is applied to the overall claim. Results by season, hour and seed are descriptive.
 
-\section{Results}
-\todo{after the confirmatory run}
+\section{Confirmatory results}
+The hypothesis is not supported. The rule required all twelve comparisons to pass, and one did (Table~\ref{tab:main}). A recalculation with separately written code gave the same twelve decisions.
+
+\begin{table}[ht]
+\centering
+\caption{Real gate compared with each control. A positive difference means that the real gate is worse. A comparison passes if the one-sided 95\% upper bound is below the limit. The 90\% intervals are descriptive and were computed separately, so their upper ends differ slightly from the bounds. France and Italy in MW; US in the units of the dataset. The US comparisons are secondary and not part of the rule.}\label{tab:main}
+\small
+\begin{tabular}{@{}lllrrrrrl@{}}
+\toprule
+ & Days & Control & Control's & Difference & Change & 90\% interval & Bound / limit & Pass \\
+ & & & MAE & & (\%) & & & \\
+\midrule
+France & Stress & No gate & 1,089 & 39.4 & 3.6 & 15.5 to 66.8 & 66.7 / 0 & no \\
+ & & Shuffled & 1,131 & $-2.5$ & $-0.2$ & $-30.6$ to 23.1 & 22.4 / 0 & no \\
+ & & As input & 1,077 & 51.8 & 4.8 & $-2.6$ to 107.2 & 108.6 / 0 & no \\
+ & All & No gate & 1,050 & 19.1 & 1.8 & 6.6 to 31.3 & 31.4 / 10.5 & no \\
+ & & Shuffled & 1,066 & 3.2 & 0.3 & $-5.2$ to 11.8 & 12.1 / 10.7 & no \\
+ & & As input & 1,055 & 14.3 & 1.4 & $-0.8$ to 29.4 & 29.3 / 10.5 & no \\
+\midrule
+Italy & Stress & No gate & 730 & 45.9 & 6.3 & 5.7 to 86.0 & 84.3 / 0 & no \\
+ & & Shuffled & 759 & 17.4 & 2.3 & $-17.1$ to 56.1 & 54.7 / 0 & no \\
+ & & As input & 769 & 6.7 & 0.9 & $-26.6$ to 40.3 & 39.5 / 0 & no \\
+ & All & No gate & 685 & 8.6 & 1.3 & 0.0 to 17.8 & 17.7 / 6.8 & no \\
+ & & Shuffled & 699 & $-6.0$ & $-0.9$ & $-13.6$ to 2.0 & 1.8 / 7.0 & yes \\
+ & & As input & 686 & 7.1 & 1.0 & $-0.2$ to 15.2 & 14.7 / 6.9 & no \\
+\midrule
+US & Stress & No gate & 8.62 & 0.14 & 1.6 & $-0.12$ to 0.39 & 0.39 / 0 & no \\
+ & & Shuffled & 8.59 & 0.17 & 1.9 & $-0.10$ to 0.45 & 0.46 / 0 & no \\
+ & & As input & 8.81 & $-0.06$ & $-0.7$ & $-0.33$ to 0.20 & 0.21 / 0 & no \\
+ & All & No gate & 7.15 & 0.09 & 1.3 & 0.01 to 0.17 & 0.17 / 0.07 & no \\
+ & & Shuffled & 7.15 & 0.09 & 1.2 & 0.02 to 0.17 & 0.17 / 0.07 & no \\
+ & & As input & 7.22 & 0.02 & 0.3 & $-0.06$ to 0.11 & 0.11 / 0.07 & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Stress days.} The real gate's MAE was higher than that of the ungated network by 39~MW in France and 46~MW in Italy. Against the shuffled gate the differences were small and of opposite sign, and their intervals include zero. We therefore find no convincing evidence that the timing of the signal helps. The intervals are wide, especially in Italy, so a benefit of a few per cent over the placebo is not excluded.
+
+\textbf{All days.} The ungated network had the lowest MAE of the network configurations in all three datasets. The single pass, Italy against the shuffled gate, shows only that the real gate is not materially worse than the placebo.
+
+\textbf{US data.} The secondary analysis agrees: no comparison met the same criteria.
+
+\textbf{Reference forecasts.} Table~\ref{tab:models} gives the MAE of every model. The networks were more accurate than the weekly repeat, the regression baseline and the untuned LightGBM. The ranking against LightGBM says nothing about a tuned version. In France the operator's forecast was better than all our models on all days. In Italy it was worse on all days and better on stress days. It uses other information, so this is context, not a contest.
+
+\begin{table}[ht]
+\centering
+\caption{MAE of all models in the test period.}\label{tab:models}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{France (MW)} & \multicolumn{2}{c}{Italy (MW)} & \multicolumn{2}{c}{US (dataset units)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+ & All & Stress & All & Stress & All & Stress \\
+\midrule
+Real gate & 1,069 & 1,129 & 693 & 776 & 7.24 & 8.76 \\
+Ungated & 1,050 & 1,089 & 685 & 730 & 7.15 & 8.62 \\
+Shuffled gate & 1,066 & 1,131 & 699 & 759 & 7.15 & 8.59 \\
+Signal as input & 1,055 & 1,077 & 686 & 769 & 7.22 & 8.81 \\
+Constant gate & 1,064 & 1,123 & 693 & 742 & 7.18 & 8.69 \\
+\midrule
+Same hour a week earlier & 3,412 & 4,702 & 1,992 & 2,644 & 27.12 & 35.45 \\
+Regression baseline & 1,930 & 2,370 & 1,740 & 2,175 & 10.94 & 9.90 \\
+LightGBM, untuned & 1,331 & 1,447 & 875 & 881 & 7.83 & 10.12 \\
+System operator & 950 & 993 & 704 & 682 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Seeds.} The primary forecast is the mean of ten seeds. Averaging lowers the error of every configuration, but not equally. On Italian stress days a single seed has a mean MAE of 845~MW with the real gate and 837~MW without a gate; after averaging the values are 776 and 730~MW. In France they are 1,226 and 1,197~MW before and 1,129 and 1,089~MW after. Much of the Italian difference, and part of the French one, thus arises in the averaging. Both comparisons point the same way, and neither shows a benefit.
+
+\section{Exploratory analyses}
+These analyses were planned in writing after the confirmatory result was known and before any of them was run. They use test data that had already been seen. They are meant to explain the result and cannot change it.
+
+\subsection{Does the signal predict how difficult the next day is?}
+Yes. The rank correlation between $z_D$ and the next day's MAE of the ungated network is 0.42 in France (90\% interval 0.34 to 0.48), 0.18 in Italy (0.11 to 0.25) and 0.21 in the US (0.12 to 0.28). Leaving out the most extreme days changes little. In France the MAE rises from 635~MW in the lowest fifth of days to 1,422~MW in the highest (Figure~\ref{fig:quintiles}). On stress days the correlation is 0.53 in France and 0.25 in Italy. In the US it is $-0.12$, with an interval that includes zero.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{quintiles}
+\caption{MAE of the ungated network by fifth of test days, ordered by the signal $z$, with 90\% intervals from a week bootstrap.}\label{fig:quintiles}
+\end{figure}
+
+Part of this is known without the signal. When the logarithm of the daily MAE is regressed on calendar, temperature and recent load, the coefficient of $z$ is positive in all three datasets, but its 90\% interval excludes zero only in Italy. Adding $z$ raises the $R^2$ in the second test year from 0.087 to 0.104 in France and from 0.073 to 0.087 in Italy, and lowers it from 0.077 to 0.001 in the US.
+
+\subsection{Do the gates respond?}
+We retrained the gated networks, reproducing the saved forecasts exactly, and recorded the gates. Replacing $z$ by its training mean changes the forecast by 7.5\% of the MAE in France, 12.5\% in Italy and 14.3\% in the US. On the tenth of days with the highest $z$ the change is about three to four times as large as on average. So the gates were not idle. Their response did not make the forecasts more accurate.
+
+\subsection{Can the gate work at all?}
+A negative result could mean that the gate, the network or the code cannot use any signal. We tested this with simulated load. It combines the French calendar and temperature with a hidden state that switches on and off, with spells of 21 days on average, independently of the weather. When the state is on, the response of load to temperature is 25\% or 50\% stronger, the noise is twice as large, or both. A further condition has no change. Each condition has ten simulated series. The gate received either the study's signal, computed as before, or the true state, which no forecaster would know.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{positive_control}
+\caption{Change in MAE from the gate on simulated load, with 95\% intervals over ten series. Values below zero mean that the gate helps. ``Regime'' is the hidden state. The two panels have different scales.}\label{fig:control}
+\end{figure}
+
+With the true state, the gate lowered the MAE by 32\%, 45\% and 34\% in the three conditions where the load response changes (Figure~\ref{fig:control}). The network and the code can therefore use a suitable signal. The same signal as an ordinary input was almost as good: the gate's further advantage was 1 to 2\%.
+
+With the study's signal, the gate never improved on the ungated network; every interval includes zero. One interval against the shuffled gate lies just below zero ($-0.5\%$, $-0.9$ to $-0.03$), but not the matching comparison with the ungated network. Where only the noise changes, the signal rises clearly with the state (mean $z$ of 0.51 when on and $-0.56$ when off) and the gate still brings no gain. Where only the load response changes, the signal hardly differs between the states. Without any hidden state the gate showed no false benefit. The size of these effects depends on the design of the simulation and does not indicate what to expect on real load.
+
+\subsection{Training and outliers}
+Validation error flattened well before 200 epochs in all configurations (Figure~\ref{fig:validation}). The US result is not caused by the load collapse of August 2011: without the ten days it can affect, all six comparisons still fail.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{validation_curves}
+\caption{Validation MAE by number of epochs. The dashed line marks the number used. The axes are cut during the first epochs.}\label{fig:validation}
+\end{figure}
 
 \section{Discussion}
-\todo{interpretation, after the results}
+The signal carries information about the size of the coming errors, and the gate responds to it, yet the forecasts do not improve. We see no contradiction. The spread of past errors says that a day may be hard to forecast. It does not say whether load will be higher or lower than expected, which a point forecast needs. A related distinction is known for financial returns, where volatility can be predictable while the mean is not \citep{christoffersen2006}. The simulated condition in which only the noise changes behaves in this way. For the real data this remains an explanation that fits the evidence, not one we have proven. Other factors may contribute, among them the overlap between the signal and the other inputs, a window of a week that reacts slowly, and the difficulty of learning from few stress days.
+
+Two practical points follow. First, before a signal is built into a model, it is worth asking separately whether it predicts the size of the error and whether it helps to reduce it. Second, the controls matter. Had the real gate been compared only with the signal as an input on US stress days, it would have looked slightly better; the ungated network and the placebo show that nothing was gained.
+
+A signal of error size may still be useful for prediction intervals or for setting reserves. We did not test this.
 
 \subsection{Limitations}
 \begin{itemize}
@@ -126,10 +251,18 @@ Since every comparison must pass, no correction for multiple testing is applied 
 \item \textbf{Forecast availability is only partly verified.} We confirmed on monthly samples from April 2021 to December 2025 that the weather forecasts were published before the issue time. This could not be checked for earlier years, which include most of the training period.
 \item \textbf{Temperature is a proxy} based on five cities per country.
 \item \textbf{The design was fixed after the stress days had been counted,} though before any model was fitted. Details added during data preparation and coding are dated and recorded.
+\item \textbf{The scope is narrow.} We tested one signal, one gate and one small network. LightGBM was not tuned, and no recent deep forecasting model was included, so the accuracy levels are not a benchmark.
+\item \textbf{The US data use observed temperature,} which makes that task easier than a real forecast.
+\item \textbf{The exploratory analyses use seen data.} Any idea taken from them needs a new test period.
 \item \textbf{The weather model changed} during the study period, as the forecasting system was upgraded.
 \end{itemize}
+
+\section{Conclusion}
+A gate driven by the recent variability of baseline errors did not improve day-ahead load forecasts on temperature-stress days in France or Italy, and a US dataset gave no support either. The signal did indicate which days would be difficult. In our simulations that was not enough, whereas a gate given the true state of the system worked well. Failing to find a benefit does not prove that none exists, but any benefit of this design was too small or too uncertain to meet a criterion set in advance. Work on error-driven adaptation should show first that its signal helps to correct a forecast, and not only to anticipate that it will be wrong.
 
 \section*{Data and code availability}
 \todo{repository link and access conditions. Load, weather and competition data are available from their providers; raw data are not redistributed.}
 
+\bibliographystyle{plainnat}
+\bibliography{references}
 \end{document}
