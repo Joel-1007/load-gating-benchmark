@@ -1,0 +1,8 @@
+2026-12-15T16:38:28+00:00 GEFCOM REAL RUN | frozen files unchanged: 5508
+2026-12-15T16:38:29+00:00 days {'training': 1065, 'validation': 365, 'test': 730} | stress days 128
+2026-12-15T16:38:49+00:00 baseline errors stored
+2026-12-15T16:38:49+00:00 epochs chosen on 2009 : 185
+2026-12-15T16:41:40+00:00 month 2010-04 done
+2026-12-15T16:45:12+00:00 month 2010-12 done
+2026-12-15T16:50:16+00:00 month 2011-08 done
+2026-12-15T16:50:16+00:00 worker finished

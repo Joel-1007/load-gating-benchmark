@@ -1,0 +1,42 @@
+{
+ "dataset": "GEFCOM",
+ "rehearsal": false,
+ "finished_utc": "2026-12-15T16:53:30+00:00",
+ "epochs": 185,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "bootstrap_samples": 10000,
+ "signal_mean": 9.355128113032038,
+ "signal_sd": 2.3001886207107387,
+ "share_of_seeds_gate_better_on_stress_days": {
+  "ungated": 0.6,
+  "shuffled": 0.3,
+  "signal_input": 0.7
+ },
+ "missing_hours": {
+  "real": 0,
+  "ungated": 0,
+  "shuffled": 0,
+  "signal_input": 0,
+  "constant": 0,
+  "seasonal_naive": 0,
+  "regression_baseline": 0,
+  "lightgbm": 0
+ },
+ "freeze_manifest_sha256": "cfd92be00b2cc6c0aa65c91359f48c8e0a459844c186bb6e59187a31eea36ce6",
+ "script_sha256": "e2835132da20478053a74105807949fd7e8c6c686dba9174cac44a8dac45408b",
+ "python": "3.12.16",
+ "torch": "2.15.0+cpu",
+ "numpy": "2.5.5",
+ "pandas": "3.1.2"
+}

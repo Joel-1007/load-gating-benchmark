@@ -1,0 +1,19 @@
+5508 frozen files; different, missing or new: none
+FR
+     control   days   n  mae_real  mae_control  mean_d  upper95  limit  effect_pct  passed
+     ungated stress  85  1128.541     1089.143  39.398   66.672  0.000      -3.617   False
+     ungated    all 727  1068.978     1049.893  19.085   31.407 10.499      -1.818   False
+    shuffled stress  85  1128.541     1131.010  -2.468   22.406  0.000       0.218   False
+    shuffled    all 727  1068.978     1065.739   3.238   12.094 10.657      -0.304   False
+signal_input stress  85  1128.541     1076.707  51.834  108.598  0.000      -4.814   False
+signal_input    all 727  1068.978     1054.675  14.303   29.313 10.547      -1.356   False
+IT
+     control   days   n  mae_real  mae_control  mean_d  upper95  limit  effect_pct  passed
+     ungated stress  56   776.166      730.273  45.893   84.298  0.000      -6.284   False
+     ungated    all 730   693.135      684.548   8.586   17.711  6.845      -1.254   False
+    shuffled stress  56   776.166      758.756  17.410   54.687  0.000      -2.295   False
+    shuffled    all 730   693.135      699.171  -6.036    1.818  6.992       0.863    True
+signal_input stress  56   776.166      769.460   6.707   39.500  0.000      -0.872   False
+signal_input    all 730   693.135      686.003   7.131   14.744  6.860      -1.040   False
+
+Hypothesis NOT SUPPORTED under the protocol's rule

@@ -1,0 +1,19 @@
+FR     ungated      stress  mean    39.40  90% [  15.46,   66.81]  limit   0.00  passed False  saved False
+FR     ungated      all     mean    19.08  90% [   6.60,   31.26]  limit  10.50  passed False  saved False
+FR     shuffled     stress  mean    -2.47  90% [ -30.58,   23.13]  limit   0.00  passed False  saved False
+FR     shuffled     all     mean     3.24  90% [  -5.17,   11.78]  limit  10.66  passed False  saved False
+FR     signal_input stress  mean    51.83  90% [  -2.57,  107.25]  limit   0.00  passed False  saved False
+FR     signal_input all     mean    14.30  90% [  -0.78,   29.44]  limit  10.55  passed False  saved False
+IT     ungated      stress  mean    45.89  90% [   5.69,   85.97]  limit   0.00  passed False  saved False
+IT     ungated      all     mean     8.59  90% [   0.04,   17.77]  limit   6.85  passed False  saved False
+IT     shuffled     stress  mean    17.41  90% [ -17.10,   56.11]  limit   0.00  passed False  saved False
+IT     shuffled     all     mean    -6.04  90% [ -13.64,    1.99]  limit   6.99  passed True  saved True
+IT     signal_input stress  mean     6.71  90% [ -26.64,   40.27]  limit   0.00  passed False  saved False
+IT     signal_input all     mean     7.13  90% [  -0.18,   15.18]  limit   6.86  passed False  saved False
+GEFCOM ungated      stress  mean     0.14  90% [  -0.12,    0.39]  limit   0.00  passed False  saved False
+GEFCOM ungated      all     mean     0.09  90% [   0.01,    0.17]  limit   0.07  passed False  saved False
+GEFCOM shuffled     stress  mean     0.17  90% [  -0.10,    0.45]  limit   0.00  passed False  saved False
+GEFCOM shuffled     all     mean     0.09  90% [   0.02,    0.17]  limit   0.07  passed False  saved False
+GEFCOM signal_input stress  mean    -0.06  90% [  -0.33,    0.20]  limit   0.00  passed False  saved False
+GEFCOM signal_input all     mean     0.02  90% [  -0.06,    0.11]  limit   0.07  passed False  saved False
+largest difference in mean from the saved results: 3.019806626980426e-14

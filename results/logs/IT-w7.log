@@ -1,0 +1,8 @@
+2026-12-15T16:43:25+00:00 IT REAL RUN | frozen files unchanged: 5508
+2026-12-15T16:46:01+00:00 days {'training': 2517, 'validation': 365, 'test': 730} | stress days 56
+2026-12-15T16:47:20+00:00 baseline errors stored
+2026-12-15T16:47:20+00:00 epochs chosen on 2023 : 193
+2026-12-15T16:54:20+00:00 month 2024-08 done
+2026-12-15T17:01:13+00:00 month 2025-04 done
+2026-12-15T17:08:18+00:00 month 2025-12 done
+2026-12-15T17:08:18+00:00 worker finished
