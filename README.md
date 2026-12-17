@@ -26,7 +26,7 @@ Raw data are not in this repository. `FREEZE_MANIFEST.csv` holds their SHA-256 c
 |---|---|---|
 | Load, France and Italy | ENTSO-E Transparency Platform (free API token, read from `ENTSOE_TOKEN`) | `fetch_entsoe_full.py` |
 | Weather forecasts | NSF NCAR dataset d084001 | `pilot.py`, `fetch_gfs_remaining.py`, `recover_gfs_day.py` |
-| US load and temperature | GEFCom2014, load track | downloaded by hand into `data/` |
+| US load and temperature | [GEFCom2014, load track](https://blog.drhongtao.com/2017/03/gefcom2014-load-forecasting-data.html) | downloaded by hand into `data/` |
 
 ENTSO-E serves the latest published values. A new download can therefore differ from the one used here; the checksums will show this.
 
