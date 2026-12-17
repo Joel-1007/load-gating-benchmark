@@ -1,7 +1,7 @@
 # Experiment code
 
-Implements `gating_protocol_v3.tex`. **Tested on made-up data only. No model has been fitted to the real data.**
-`experiment.run()` refuses real data until `docs/decisions/TRAINING_AUTHORISED.md` exists.
+Implements `gating_protocol_v3.tex`. Frozen as `freeze-1` on 15 December 2026 and used once for the confirmatory
+run the same day. `experiment.run()` refuses real data unless `docs/decisions/TRAINING_AUTHORISED.md` exists.
 
 | File | Does |
 |---|---|
