@@ -1,6 +1,6 @@
 # Checklist before the repository becomes public
 
-Checked on 17 December 2026. The repository is still private. Making it public needs the agreement of all co-authors.
+Checked on 17 December 2026, and scanned again for secrets on 21 December 2026. Joel John decided on 21 December 2026 to make the repository public, so that the co-authors can use it. Item 5 is done; the other items are still open.
 
 ## Already in order
 

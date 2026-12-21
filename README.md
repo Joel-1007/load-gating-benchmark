@@ -4,11 +4,13 @@ Code, frozen protocol and results for the paper *Does Error-Variability Gating I
 
 **Result.** The confirmatory hypothesis is **not supported**: the gate passed 1 of 12 pre-specified comparisons, and none on temperature-stress days.
 
+**Start with [`paper/results_only.pdf`](paper/results_only.pdf):** a short background and all results, for co-authors.
+
 | Read | For |
 |---|---|
 | `paper/manuscript.pdf` | The paper (draft) |
 | `gating_protocol_v3.tex` | The protocol, including the success rule |
-| `results/`, `revision1results.md` | Confirmatory results |
+| `results/`, `revision1results.md` | Confirmatory results. `results/*/months/` holds the forecasts of every seed |
 | `exploratory/PLAN.md`, `exploratory/RESULTS.md` | Exploratory analyses, planned after the confirmatory result was known |
 | `docs/decisions/` | Dated decisions |
 | `FINAL_ELIGIBILITY_REPORT.md` | Which days are used, and why others are not |
@@ -20,7 +22,7 @@ Code, frozen protocol and results for the paper *Does Error-Variability Gating I
 
 ## Data
 
-Raw data are not in this repository. `FREEZE_MANIFEST.csv` holds their SHA-256 checksums.
+Raw data (1.6 GB) are not in this repository, because they belong to their providers. `FREEZE_MANIFEST.csv` holds their SHA-256 checksums.
 
 | Data | Source | Script |
 |---|---|---|
