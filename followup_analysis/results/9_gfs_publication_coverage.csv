@@ -1,0 +1,4 @@
+item,period,months,months_checked,all_ok,delay_h_min,delay_h_max
+weather publication check,training,84,21,True,3.702777777777778,4.0744444444444445
+weather publication check,validation,12,12,True,3.702777777777778,4.0744444444444445
+weather publication check,test,24,24,True,3.702777777777778,4.0744444444444445

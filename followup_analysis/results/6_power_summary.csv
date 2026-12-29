@@ -1,0 +1,21 @@
+group,dataset,control,days,smallest_delta_pct_for_80pct_power
+FR and IT (primary),FR,shuffled,all,0.5
+FR and IT (primary),FR,shuffled,stress,4.0
+FR and IT (primary),FR,signal_input,all,1.5
+FR and IT (primary),FR,signal_input,stress,8.0
+FR and IT (primary),FR,ungated,all,1.0
+FR and IT (primary),FR,ungated,stress,3.5
+FR and IT (primary),IT,shuffled,all,1.0
+FR and IT (primary),IT,shuffled,stress,7.5
+FR and IT (primary),IT,signal_input,all,1.0
+FR and IT (primary),IT,signal_input,stress,7.0
+FR and IT (primary),IT,ungated,all,1.0
+FR and IT (primary),IT,ungated,stress,8.5
+US (secondary),GEFCOM,shuffled,all,1.0
+US (secondary),GEFCOM,shuffled,stress,5.0
+US (secondary),GEFCOM,signal_input,all,1.0
+US (secondary),GEFCOM,signal_input,stress,5.0
+US (secondary),GEFCOM,ungated,all,1.0
+US (secondary),GEFCOM,ungated,stress,4.5
+FR and IT (primary),rule,all,all,9.5
+US (secondary),rule,all,all,6.0

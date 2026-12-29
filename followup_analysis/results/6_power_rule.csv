@@ -1,0 +1,43 @@
+group,delta_pct,power_all_pass,comparisons,weeks
+FR and IT (primary),0.0,0.0,12,105
+FR and IT (primary),0.5,0.0,12,105
+FR and IT (primary),1.0,0.0,12,105
+FR and IT (primary),1.5,0.0,12,105
+FR and IT (primary),2.0,0.0005,12,105
+FR and IT (primary),2.5,0.003,12,105
+FR and IT (primary),3.0,0.012,12,105
+FR and IT (primary),3.5,0.033,12,105
+FR and IT (primary),4.0,0.0565,12,105
+FR and IT (primary),4.5,0.1,12,105
+FR and IT (primary),5.0,0.1495,12,105
+FR and IT (primary),5.5,0.2165,12,105
+FR and IT (primary),6.0,0.2955,12,105
+FR and IT (primary),6.5,0.3835,12,105
+FR and IT (primary),7.0,0.4625,12,105
+FR and IT (primary),7.5,0.539,12,105
+FR and IT (primary),8.0,0.621,12,105
+FR and IT (primary),8.5,0.693,12,105
+FR and IT (primary),9.0,0.7605,12,105
+FR and IT (primary),9.5,0.811,12,105
+FR and IT (primary),10.0,0.852,12,105
+US (secondary),0.0,0.0035,6,105
+US (secondary),0.5,0.0085,6,105
+US (secondary),1.0,0.0185,6,105
+US (secondary),1.5,0.043,6,105
+US (secondary),2.0,0.069,6,105
+US (secondary),2.5,0.1225,6,105
+US (secondary),3.0,0.22,6,105
+US (secondary),3.5,0.3265,6,105
+US (secondary),4.0,0.4535,6,105
+US (secondary),4.5,0.581,6,105
+US (secondary),5.0,0.697,6,105
+US (secondary),5.5,0.797,6,105
+US (secondary),6.0,0.86,6,105
+US (secondary),6.5,0.9185,6,105
+US (secondary),7.0,0.9505,6,105
+US (secondary),7.5,0.972,6,105
+US (secondary),8.0,0.9835,6,105
+US (secondary),8.5,0.9935,6,105
+US (secondary),9.0,0.9975,6,105
+US (secondary),9.5,0.9985,6,105
+US (secondary),10.0,0.9995,6,105

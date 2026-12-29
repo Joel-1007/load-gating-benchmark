@@ -1,0 +1,4 @@
+dataset,n_worst_baseline_days,worst_days_that_are_holidays,share_top_decile_z_after_pct,share_all_days_after_pct
+FR,37,10,86.3013698630137,22.420907840440165
+GEFCOM,37,2,75.34246575342466,25.205479452054796
+IT,37,17,94.52054794520548,18.356164383561644

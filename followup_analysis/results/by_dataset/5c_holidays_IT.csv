@@ -1,0 +1,2 @@
+days_with_holiday_in_window_pct,top_decile_z_with_holiday_in_window_pct,mean_z_with,mean_z_without,r2_holiday,r2_holiday_and_month,r2_month_only,baseline_mae_all,baseline_mae_without_holiday_days,baseline_mae_without_holiday_in_window,n_holiday_days,dataset
+20.410958904109588,100.0,1.3687891278309905,-0.3944024474686186,0.5766423266789387,0.6764176867967673,0.28567315809501637,1740.1497806755208,1555.9744454717445,1529.5704581400855,26,IT

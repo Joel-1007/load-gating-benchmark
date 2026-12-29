@@ -1,0 +1,2 @@
+days_with_holiday_in_window_pct,top_decile_z_with_holiday_in_window_pct,mean_z_with,mean_z_without,r2_holiday,r2_holiday_and_month,r2_month_only,baseline_mae_all,baseline_mae_without_holiday_days,baseline_mae_without_holiday_in_window,n_holiday_days,dataset
+21.91780821917808,46.57534246575342,0.88338363962035,0.46683055277839464,0.005802511297908319,0.1594106973902648,0.15468400430324858,10.942140774179443,10.878340152364686,11.058475934775691,24,GEFCOM
