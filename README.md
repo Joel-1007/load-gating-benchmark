@@ -1,6 +1,6 @@
 # Error-variability gating for day-ahead load forecasting
 
-Code, frozen protocol and results for the paper *Knowing That a Day Will Be Hard Is Not Enough: A Placebo-Controlled Test of Error-Variability Gating for Day-Ahead Load Forecasting* (in preparation).
+Code, frozen protocol and results for the paper *Recent Forecast Errors Predict Hard Days but Do Not Improve Day-Ahead Load Forecasts: A Placebo-Controlled Test of Error-Variability Gating* (in preparation).
 
 **Result.** The confirmatory hypothesis is **not supported**: the gate passed 1 of 12 pre-specified comparisons, and none on temperature-stress days.
 

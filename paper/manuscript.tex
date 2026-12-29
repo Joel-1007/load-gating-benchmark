@@ -12,28 +12,28 @@
 \datedecision{}
 \dateaccepted{}
 \datepublished{}
-\graphicspath{{../exploratory/figures/}{../followup_analysis/figures/}}
+\graphicspath{{figures/}{../exploratory/figures/}{../followup_analysis/figures/}}
 \newcommand{\todo}[1]{\textcolor{red}{[TO DO: #1]}}
 
-\Title{Knowing That a Day Will Be Hard Is Not Enough: A Placebo-Controlled Test of Error-Variability Gating for Day-Ahead Load Forecasting}
+\Title{Recent Forecast Errors Predict Hard Days but Do Not Improve Day-Ahead Load Forecasts: A Placebo-Controlled Test of Error-Variability Gating}
 \Author{Joel John \authormark{1,*} and \todo{co-authors}}
 \AuthorNames{Joel John}
 \address{\affiliation{1}{\todo{affiliations and e-mail addresses}}}
 \corres{Correspondence: \todo{e-mail address}}
 
-\abstract{Recent forecast errors show when a load-forecasting model is struggling, so it is tempting to let them control a neural network. We ask whether knowing that a day will be hard improves a day-ahead point forecast. In Study~1, frozen before the test results were seen, a network gated by the past week's variability of baseline errors was compared on national load in France and Italy (2024--2025) with an ungated network, a gate fed shuffled signal values, and the signal as an ordinary input. The hypothesis is not supported: on cold and hot days the gated network's error was 3.6\% (France) and 6.3\% (Italy) higher than without a gate, and US data gave no support either. Study~2, exploratory, explains why. A gate given no signal was already about 1\% less accurate than no gate, and the signal added nothing detectable. The signal predicted which days would be hard, but mostly repeated recent baseline failures, many after public holidays. In simulations, a gate given the true hidden state cut errors by 32--45\%. The frozen rule could reliably detect only gains of about 10\% or more.}
+\abstract{Recent forecast errors are an attractive real-time signal that a load-forecasting model is struggling. We present a placebo-controlled design for testing whether such a signal improves a gated neural network, and apply it to day-ahead load in France and Italy (2024--2025) and to US data. A gate driven by the past week's variability of baseline errors is compared with an ungated network, a gate fed shuffled signal values, the signal as an ordinary input, and a gate fed a constant. Protocol, code and success rule were frozen before testing. The signal predicted which days would be hard (rank correlation up to 0.42), and the gates responded to it. In simulations, a gate given the true hidden state cut errors by 32--45\% and showed no false benefit when there was nothing to find. Yet predicting difficulty did not reduce error: the confirmatory hypothesis is not supported, and on cold and hot days the gated network was 3.6\% (France) and 6.3\% (Italy) less accurate than without a gate. Exploratory analyses show why: the gate's structure alone cost about 1\%, the signal mostly echoed recent baseline failures and holidays, and the frozen rule could reliably detect only gains of about 10\%.}
 \keyword{electricity load forecasting; day-ahead forecasting; gated neural networks; forecast error variability; temperature extremes; placebo control; statistical power; negative result}
 
 \addhighlights{%
 \minisec{What are the main findings?}
 \begin{itemize}[nosep]
-\item A gate driven by the recent variability of baseline errors did not improve day-ahead load forecasts on cold and hot days in France or Italy.
-\item Exploratory analyses show that the gate's structure cost accuracy, and that the signal, while it predicted hard days, mostly echoed recent baseline failures and holidays.
+\item The past week's variability of baseline errors predicted which days would be hard to forecast, and in simulations a gate given a true regime signal cut errors by 32--45\%.
+\item On real load the signal did not improve forecasts on cold and hot days in France or Italy: the gate's structure cost accuracy, and the signal mostly echoed recent failures and holidays.
 \end{itemize}
 \minisec{What are the implications of the main findings?}
 \begin{itemize}[nosep]
 \item Predicting the size of an error and reducing it are different tasks and should be tested separately.
-\item Shuffled-signal, signal-as-input and constant-gate controls, together with a power analysis, show what a gate gains from its signal and what a test could have detected.
+\item Shuffled-signal, signal-as-input and constant-gate controls, with a power analysis, show what a gate gains from its signal and what a test can detect.
 \end{itemize}
 }
 
@@ -50,13 +50,22 @@ This paper asks one question: does knowing that a day will be hard help a day-ah
 \end{enumerate}
 without a materially higher MAE over all days?
 
-We find no evidence that it does. The paper contributes
+The paper contributes
 \begin{itemize}
-\item a confirmatory test of this mechanism against three controls, with data, code and success rule frozen before the test results were seen (Study~1);
-\item an exploratory diagnosis of why the gate did not help, separating the cost of the gate's structure from the effect of its signal, describing what the signal measures, and estimating what the test could have detected (Study~2);
-\item from these, an account of what a follow-up test would need.
+\item a placebo-controlled design for testing a gate signal: a shuffled gate, the signal as an ordinary input and a constant gate separate the effect of the signal's timing, of gating itself and of the gate's structure, and a simulation with a known regime checks that the design can detect a real effect;
+\item evidence that the signal predicts which days will be hard, that the gates respond to it, and that the network can use a suitable regime signal;
+\item a confirmatory test, frozen before the test results were seen, showing that this did not make the forecasts more accurate (Study~1): the hypothesis is not supported;
+\item an exploratory diagnosis of why, and of what the test could have detected, from which we derive what a follow-up test would need (Study~2).
 \end{itemize}
-Results are given for two countries with archived weather forecasts, and for a public US dataset. Our conclusions concern this signal and this network. They do not extend to gating in general.
+Figure~\ref{fig:overview} summarises the design and the findings. Results are given for two countries with archived weather forecasts, and for a public US dataset. Our conclusions concern this signal and this network. They do not extend to gating in general.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=\linewidth]{overview}
+\end{adjustwidth}
+\caption{Design and main findings. The regression baseline's stored errors give the signal $z$; five otherwise identical networks differ only in how they use it. Study~1 is the frozen confirmatory test; Study~2 is exploratory.}\label{fig:overview}
+\end{figure}
 
 \section{Related Work}
 \textbf{Load forecasting and extreme temperature.} \citet{hong2016tutorial} review load forecasting methods, and \citet{hippert2001} examine early neural network studies critically. Regression on calendar and temperature variables, including recent temperatures, is an established approach \citep{wang2016recency}. For heat and cold waves, \citet{lu2026extreme} generate synthetic extreme examples and report lower errors on 80 datasets. Their method adds training data; ours changes how the network uses a signal.
@@ -403,7 +412,7 @@ A follow-up test would need a signal that carries direction or looks forward, su
 \end{itemize}
 
 \section{Conclusions}
-A gate driven by the recent variability of baseline errors did not improve day-ahead load forecasts on temperature-stress days in France or Italy, and a US dataset gave no support either. The signal did indicate which days would be difficult, but knowing that was not enough. The gate's structure cost accuracy on its own, and the signal mostly repeated recent baseline failures, many of them holidays the network already knew about. In our simulations, a gate given the true state of the system worked well. Failing to find a benefit does not prove that none exists, and our test could detect only large gains. Work on error-driven adaptation should show first that its signal helps to correct a forecast, and not only to anticipate that it will be wrong.
+The variability of recent baseline errors predicted which days would be hard to forecast, the gates responded to it, and in simulations a gate given the true state of the system worked well. Used as a gate on real load, however, the signal did not improve day-ahead forecasts on temperature-stress days in France or Italy, and a US dataset gave no support either: knowing that a day will be hard was not enough. The gate's structure cost accuracy on its own, and the signal mostly repeated recent baseline failures, many of them holidays the network already knew about. Failing to find a benefit does not prove that none exists, and our test could detect only large gains. Work on error-driven adaptation should show first that its signal helps to correct a forecast, and not only to anticipate that it will be wrong; the placebo, signal-as-input and constant-gate controls used here offer a simple way to check this.
 
 \vspace{6pt}
 

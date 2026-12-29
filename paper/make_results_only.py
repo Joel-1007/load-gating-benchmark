@@ -6,7 +6,7 @@ s = s.replace(r"\section{Study 2: Exploratory Diagnosis}", r"\section{Study 2: E
 s = s.replace(r" \citep{diebold1995}", "").replace(r" \citep{newey1987}", "")
 
 
-INTRO = r"""\title{Knowing That a Day Will Be Hard Is Not Enough\\[4pt]\large Results of Studies 1 and 2 for co-author review}
+INTRO = r"""\title{Recent Forecast Errors Predict Hard Days but Do Not Improve Day-Ahead Load Forecasts\\[4pt]\large Results of Studies 1 and 2 for co-author review}
 \author{Joel John}
 \date{29 December 2026}
 \maketitle
