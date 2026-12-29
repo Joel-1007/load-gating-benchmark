@@ -1,17 +1,18 @@
 # Error-variability gating for day-ahead load forecasting
 
-Code, frozen protocol and results for the paper *Does Error-Variability Gating Improve Day-Ahead Load Forecasting? A Placebo-Controlled Evaluation on Three Datasets* (in preparation).
+Code, frozen protocol and results for the paper *Knowing That a Day Will Be Hard Is Not Enough: A Placebo-Controlled Test of Error-Variability Gating for Day-Ahead Load Forecasting* (in preparation).
 
 **Result.** The confirmatory hypothesis is **not supported**: the gate passed 1 of 12 pre-specified comparisons, and none on temperature-stress days.
 
-**Start with [`paper/results_only.pdf`](paper/results_only.pdf):** a short background and all results, for co-authors.
+**Start with [`paper/results_only.pdf`](paper/results_only.pdf):** a short background and the results of Studies 1 and 2, for co-authors.
 
 | Read | For |
 |---|---|
 | `paper/manuscript.pdf` | The paper (draft) |
 | `gating_protocol_v3.tex` | The protocol, including the success rule |
 | `results/`, `revision1results.md` | Confirmatory results. `results/*/months/` holds the forecasts of every seed |
-| `exploratory/PLAN.md`, `exploratory/RESULTS.md` | Exploratory analyses, planned after the confirmatory result was known |
+| `exploratory/PLAN.md`, `exploratory/RESULTS.md` | Exploratory analyses, planned after the confirmatory result was known (Study 2, part 1) |
+| `followup_analysis/PLAN.md`, `followup_analysis/RESULTS.md` | Follow-up exploratory analyses without retraining (Study 2, part 2) |
 | `docs/decisions/` | Dated decisions |
 | `FINAL_ELIGIBILITY_REPORT.md` | Which days are used, and why others are not |
 
